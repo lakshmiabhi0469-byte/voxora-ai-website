@@ -1,7 +1,7 @@
 
 /* =========================================
    VOXORA AI - ESHA AI RECEPTIONIST
-   Gemini API with controlled timeout
+   Gemini API with diagnostic error details
    ========================================= */
 
 const MODEL = "gemini-3.8-flash";
@@ -34,7 +34,9 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
-      body: JSON.stringify({ error: "Method not allowed" })
+      body: JSON.stringify({
+        error: "Method not allowed"
+      })
     };
   }
 
@@ -44,6 +46,9 @@ exports.handler = async (event) => {
     if (!apiKey) {
       return {
         statusCode: 500,
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           error: "Gemini API key is not configured."
         })
@@ -81,7 +86,9 @@ exports.handler = async (event) => {
 
     const requestBody = {
       systemInstruction: {
-        parts: [{ text: SYSTEM_INSTRUCTION }]
+        parts: [{
+          text: SYSTEM_INSTRUCTION
+        }]
       },
       contents,
       generationConfig: {
@@ -93,6 +100,7 @@ exports.handler = async (event) => {
     let lastError = null;
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+
       const controller = new AbortController();
 
       const timeoutId = setTimeout(
@@ -117,6 +125,7 @@ exports.handler = async (event) => {
         const data = await response.json().catch(() => ({}));
 
         if (response.ok) {
+
           const reply = data.candidates?.[0]?.content?.parts
             ?.map(part => part.text || "")
             .join("")
@@ -131,7 +140,9 @@ exports.handler = async (event) => {
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ reply })
+            body: JSON.stringify({
+              reply
+            })
           };
         }
 
@@ -147,6 +158,7 @@ exports.handler = async (event) => {
         }
 
       } catch (error) {
+
         lastError = {
           status: error.name === "AbortError" ? 504 : 503,
           message: error.message
@@ -172,12 +184,15 @@ exports.handler = async (event) => {
       },
       body: JSON.stringify({
         error: timedOut
-          ? "Esha's AI service took too long to respond. Please try again."
-          : "Esha is temporarily busy. Please try again shortly."
+          ? "Esha's AI service took too long to respond."
+          : "Esha is temporarily busy.",
+        diagnostic: lastError?.message || "No error details available",
+        upstreamStatus: lastError?.status || "Unknown"
       })
     };
 
   } catch (error) {
+
     console.error("Esha function error:", error);
 
     return {
