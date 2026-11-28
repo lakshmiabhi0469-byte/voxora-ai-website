@@ -1,12 +1,11 @@
 
 /* =========================================
    VOXORA AI - ESHA AI RECEPTIONIST
-   Gemini API with diagnostic error details
+   Single Gemini request with shorter timeout
    ========================================= */
 
 const MODEL = "gemini-3.8-flash";
-const MAX_ATTEMPTS = 2;
-const REQUEST_TIMEOUT = 15000;
+const REQUEST_TIMEOUT = 12000;
 
 const SYSTEM_INSTRUCTION = `
 You are Esha, a friendly and professional AI receptionist
@@ -26,9 +25,6 @@ Be transparent that you are an AI assistant.
 Never claim an appointment is confirmed.
 `;
 
-const wait = ms =>
-  new Promise(resolve => setTimeout(resolve, ms));
-
 exports.handler = async (event) => {
 
   if (event.httpMethod !== "POST") {
@@ -40,142 +36,129 @@ exports.handler = async (event) => {
     };
   }
 
-  try {
-    const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
 
-    if (!apiKey) {
+  if (!apiKey) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: "Gemini API key is not configured."
+      })
+    };
+  }
+
+  let messages;
+
+  try {
+    ({ messages } = JSON.parse(event.body || "{}"));
+  } catch {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({
+        error: "Invalid request body."
+      })
+    };
+  }
+
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({
+        error: "No messages provided."
+      })
+    };
+  }
+
+  const contents = messages.slice(-12).map(msg => ({
+    role: msg.role === "assistant" ? "model" : "user",
+    parts: [{
+      text: String(msg.content || "").slice(0, 1500)
+    }]
+  }));
+
+  const requestBody = {
+    systemInstruction: {
+      parts: [{
+        text: SYSTEM_INSTRUCTION
+      }]
+    },
+    contents,
+    generationConfig: {
+      temperature: 0.7,
+      maxOutputTokens: 300
+    }
+  };
+
+  const controller = new AbortController();
+
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT
+  );
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(requestBody),
+        signal: controller.signal
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      console.error("Gemini API error:", response.status, data);
+
       return {
-        statusCode: 500,
+        statusCode: response.status,
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          error: "Gemini API key is not configured."
+          error: "Esha's AI service is temporarily unavailable.",
+          diagnostic: data.error?.message || "Gemini request failed.",
+          upstreamStatus: response.status
         })
       };
     }
 
-    let messages;
+    const reply = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
 
-    try {
-      ({ messages } = JSON.parse(event.body || "{}"));
-    } catch {
+    if (!reply) {
       return {
-        statusCode: 400,
+        statusCode: 502,
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
-          error: "Invalid request body."
+          error: "Gemini returned an empty response."
         })
       };
     }
 
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          error: "No messages provided."
-        })
-      };
-    }
-
-    const contents = messages.slice(-12).map(msg => ({
-      role: msg.role === "assistant" ? "model" : "user",
-      parts: [{
-        text: String(msg.content || "").slice(0, 1500)
-      }]
-    }));
-
-    const requestBody = {
-      systemInstruction: {
-        parts: [{
-          text: SYSTEM_INSTRUCTION
-        }]
+    return {
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json"
       },
-      contents,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 300
-      }
+      body: JSON.stringify({
+        reply
+      })
     };
 
-    let lastError = null;
+  } catch (error) {
+    const timedOut = error.name === "AbortError";
 
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-
-      const controller = new AbortController();
-
-      const timeoutId = setTimeout(
-        () => controller.abort(),
-        REQUEST_TIMEOUT
-      );
-
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify(requestBody),
-            signal: controller.signal
-          }
-        );
-
-        const data = await response.json().catch(() => ({}));
-
-        if (response.ok) {
-
-          const reply = data.candidates?.[0]?.content?.parts
-            ?.map(part => part.text || "")
-            .join("")
-            .trim();
-
-          if (!reply) {
-            throw new Error("Gemini returned an empty response.");
-          }
-
-          return {
-            statusCode: 200,
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              reply
-            })
-          };
-        }
-
-        console.error("Gemini API error:", response.status, data);
-
-        lastError = {
-          status: response.status,
-          message: data.error?.message || "Gemini request failed."
-        };
-
-        if (![500, 502, 503, 504].includes(response.status)) {
-          break;
-        }
-
-      } catch (error) {
-
-        lastError = {
-          status: error.name === "AbortError" ? 504 : 503,
-          message: error.message
-        };
-
-        console.error("Esha request error:", error.message);
-
-      } finally {
-        clearTimeout(timeoutId);
-      }
-
-      if (attempt < MAX_ATTEMPTS) {
-        await wait(500);
-      }
-    }
-
-    const timedOut = lastError?.status === 504;
+    console.error("Esha request error:", error.message);
 
     return {
       statusCode: timedOut ? 504 : 503,
@@ -184,25 +167,13 @@ exports.handler = async (event) => {
       },
       body: JSON.stringify({
         error: timedOut
-          ? "Esha's AI service took too long to respond."
-          : "Esha is temporarily busy.",
-        diagnostic: lastError?.message || "No error details available",
-        upstreamStatus: lastError?.status || "Unknown"
+          ? "Gemini took too long to respond. Please try again."
+          : "Esha could not connect to Gemini.",
+        diagnostic: error.message
       })
     };
 
-  } catch (error) {
-
-    console.error("Esha function error:", error);
-
-    return {
-      statusCode: 500,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        error: "Something went wrong. Please try again."
-      })
-    };
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
