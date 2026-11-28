@@ -4,7 +4,7 @@
    Single Gemini request with shorter timeout
    ========================================= */
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.5-flash";
 const REQUEST_TIMEOUT = 12000;
 
 const SYSTEM_INSTRUCTION = `
