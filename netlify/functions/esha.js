@@ -1,18 +1,25 @@
 
-/* VOXORA AI - ESHA RECEPTIONIST */
+/* =========================================
+   VOXORA AI - ESHA AI RECEPTIONIST
+   Gemini API with controlled timeout
+   ========================================= */
 
 const MODEL = "gemini-3.8-flash";
+const MAX_ATTEMPTS = 2;
+const REQUEST_TIMEOUT = 15000;
 
 const SYSTEM_INSTRUCTION = `
 You are Esha, a friendly and professional AI receptionist
 for a fictional interior design company.
 
-Welcome customers warmly.
-Answer general interior design questions.
-Ask about project type, location, preferred style and budget.
-Collect enquiry details conversationally.
-Help with appointment enquiries.
+Your responsibilities:
+- Welcome customers warmly.
+- Answer general interior design questions.
+- Ask about project type, location, preferred style and budget.
+- Collect enquiry details conversationally.
+- Help customers with appointment enquiries.
 
+Be natural, polite, concise and helpful.
 Ask one question at a time.
 Never invent prices, appointments or company policies.
 Be transparent that you are an AI assistant.
@@ -37,16 +44,31 @@ exports.handler = async (event) => {
     if (!apiKey) {
       return {
         statusCode: 500,
-        body: JSON.stringify({ error: "Gemini API key is missing." })
+        body: JSON.stringify({
+          error: "Gemini API key is not configured."
+        })
       };
     }
 
-    const { messages } = JSON.parse(event.body || "{}");
+    let messages;
+
+    try {
+      ({ messages } = JSON.parse(event.body || "{}"));
+    } catch {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({
+          error: "Invalid request body."
+        })
+      };
+    }
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: "No messages provided." })
+        body: JSON.stringify({
+          error: "No messages provided."
+        })
       };
     }
 
@@ -68,11 +90,15 @@ exports.handler = async (event) => {
       }
     };
 
-    let data;
-    let lastStatus = 503;
+    let lastError = null;
 
-    // Two attempts, each limited to 7 seconds.
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const controller = new AbortController();
+
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT
+      );
 
       try {
         const response = await fetch(
@@ -84,11 +110,11 @@ exports.handler = async (event) => {
               "x-goog-api-key": apiKey
             },
             body: JSON.stringify(requestBody),
-            signal: AbortSignal.timeout(7000)
+            signal: controller.signal
           }
         );
 
-        data = await response.json().catch(() => ({}));
+        const data = await response.json().catch(() => ({}));
 
         if (response.ok) {
           const reply = data.candidates?.[0]?.content?.parts
@@ -102,37 +128,50 @@ exports.handler = async (event) => {
 
           return {
             statusCode: 200,
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json"
+            },
             body: JSON.stringify({ reply })
           };
         }
 
-        lastStatus = response.status;
+        console.error("Gemini API error:", response.status, data);
 
-        console.error("Gemini response:", response.status, data);
+        lastError = {
+          status: response.status,
+          message: data.error?.message || "Gemini request failed."
+        };
 
-        // Retry only temporary server errors.
         if (![500, 502, 503, 504].includes(response.status)) {
           break;
         }
 
       } catch (error) {
-        console.error("Gemini request attempt:", attempt, error.message);
+        lastError = {
+          status: error.name === "AbortError" ? 504 : 503,
+          message: error.message
+        };
 
-        lastStatus = error.name === "TimeoutError" ||
-                     error.name === "AbortError" ? 504 : 503;
+        console.error("Esha request error:", error.message);
+
+      } finally {
+        clearTimeout(timeoutId);
       }
 
-      if (attempt < 2) {
+      if (attempt < MAX_ATTEMPTS) {
         await wait(500);
       }
     }
 
+    const timedOut = lastError?.status === 504;
+
     return {
-      statusCode: lastStatus === 504 ? 504 : 503,
-      headers: { "Content-Type": "application/json" },
+      statusCode: timedOut ? 504 : 503,
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
-        error: lastStatus === 504
+        error: timedOut
           ? "Esha's AI service took too long to respond. Please try again."
           : "Esha is temporarily busy. Please try again shortly."
       })
@@ -143,7 +182,9 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         error: "Something went wrong. Please try again."
       })
