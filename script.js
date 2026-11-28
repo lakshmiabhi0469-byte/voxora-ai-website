@@ -17,10 +17,7 @@ if (menuToggle && navMenu) {
 
     menuToggle.classList.toggle("active", isOpen);
 
-    menuToggle.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
 
     menuToggle.setAttribute(
       "aria-label",
@@ -28,9 +25,6 @@ if (menuToggle && navMenu) {
     );
 
   });
-
-
-  // Close mobile menu when a link is clicked
 
   document.querySelectorAll("#navMenu a").forEach(link => {
 
@@ -45,9 +39,6 @@ if (menuToggle && navMenu) {
     });
 
   });
-
-
-  // Close menu when clicking outside
 
   document.addEventListener("click", event => {
 
@@ -88,11 +79,8 @@ if ("IntersectionObserver" in window) {
       entries.forEach(entry => {
 
         if (entry.isIntersecting) {
-
           entry.target.classList.add("visible");
-
           observer.unobserve(entry.target);
-
         }
 
       });
@@ -110,8 +98,6 @@ if ("IntersectionObserver" in window) {
 
 } else {
 
-  // Fallback for older browsers
-
   revealElements.forEach(element => {
     element.classList.add("visible");
   });
@@ -121,9 +107,7 @@ if ("IntersectionObserver" in window) {
 
 /* 4. ACTIVE NAVIGATION ON SCROLL */
 
-const pageSections = document.querySelectorAll(
-  "main section[id]"
-);
+const pageSections = document.querySelectorAll("main section[id]");
 
 const navigationLinks = document.querySelectorAll(
   ".navbar nav .nav-link"
@@ -182,7 +166,6 @@ if (backToTop) {
 
   }, { passive: true });
 
-
   backToTop.addEventListener("click", () => {
 
     window.scrollTo({
@@ -196,9 +179,6 @@ if (backToTop) {
 
 
 /* 6. WHATSAPP CONTACT */
-
-// India country code + your existing 10-digit number.
-// Change this only if you choose a different business number.
 
 const whatsappNumber = "917975511818";
 
@@ -215,7 +195,6 @@ if (whatsappLink) {
     `https://wa.me/${whatsappNumber}?text=${message}`;
 
   whatsappLink.target = "_blank";
-
   whatsappLink.rel = "noopener noreferrer";
 
 }
@@ -223,6 +202,4 @@ if (whatsappLink) {
 
 /* 7. CONSOLE MESSAGE */
 
-console.log(
-  "VOXORA AI website loaded successfully!"
-);
+console.log("VOXORA AI website loaded successfully!");
