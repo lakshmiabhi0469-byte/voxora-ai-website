@@ -10,6 +10,7 @@ const navLinks = document.getElementById("navLinks");
 
 menuBtn.addEventListener("click", () => {
   const isOpen = navLinks.classList.toggle("open");
+
   menuBtn.setAttribute("aria-expanded", String(isOpen));
   menuBtn.textContent = isOpen ? "✕" : "☰";
 });
@@ -46,7 +47,7 @@ const observer = new IntersectionObserver(entries => {
 
 sections.forEach(section => observer.observe(section));
 
-/* 3. ESHA AI CHAT */
+/* 3. ESHA AI CONFIGURATION */
 
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
@@ -55,54 +56,23 @@ const chatMessages = document.getElementById("chatMessages");
 const ESHA_API_URL =
   "https://voxora-ai-backend.lakshmiabhi0469.workers.dev/";
 
+const micButton = document.getElementById("eshaMic");
+const startButton = document.getElementById("eshaStart");
+const endButton = document.getElementById("eshaEnd");
+const voiceStatus = document.getElementById("eshaStatus");
+const voicePanel = document.querySelector(".esha-voice-panel");
+
 let chatBusy = false;
 let chatHistory = [];
 let voiceEnabled = true;
+let voiceSession = false;
 let listening = false;
+let speaking = false;
+let sessionId = 0;
+let restartTimer = null;
+let recognition = null;
 
-/* 4. VOICE BUTTONS */
-
-const micButton = document.createElement("button");
-
-micButton.type = "button";
-micButton.textContent = "🎤";
-micButton.title = "Speak to Esha";
-micButton.setAttribute("aria-label", "Speak to Esha");
-
-micButton.style.cssText = `
-  background: #a477ff;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-size: 20px;
-  margin: 5px;
-`;
-
-chatForm.appendChild(micButton);
-
-const voiceButton = document.createElement("button");
-
-voiceButton.type = "button";
-voiceButton.textContent = "🔊";
-voiceButton.title = "Mute voice";
-voiceButton.setAttribute("aria-label", "Mute voice");
-
-voiceButton.style.cssText = `
-  background: #20243b;
-  color: white;
-  border: 1px solid #a477ff;
-  border-radius: 12px;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-size: 20px;
-  margin: 5px;
-`;
-
-chatForm.appendChild(voiceButton);
-
-/* 5. CHAT MESSAGES */
+/* 4. CHAT MESSAGES */
 
 function addMessage(message, type) {
   const element = document.createElement("div");
@@ -112,76 +82,96 @@ function addMessage(message, type) {
 
   chatMessages.appendChild(element);
   chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  return element;
+}
+
+/* 5. VOICE STATUS */
+
+function setVoiceStatus(message, active = false) {
+  voiceStatus.textContent = message;
+
+  voicePanel.classList.toggle("active", active);
+
+  micButton.setAttribute(
+    "aria-label",
+    voiceSession
+      ? "End voice conversation"
+      : "Start voice conversation"
+  );
 }
 
 /* 6. ESHA SPEAKING VOICE */
 
 function speakReply(message) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) {
-    return;
-  }
+  return new Promise(resolve => {
 
-  window.speechSynthesis.cancel();
+    if (!voiceEnabled || !("speechSynthesis" in window)) {
+      resolve();
+      return;
+    }
 
-  const cleanText = message
-    .replace(/[*#_]/g, "")
-    .replace(/₹/g, "rupees ");
+    window.speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(cleanText);
+    const cleanText = message
+      .replace(/[*#_]/g, "")
+      .replace(/₹/g, "rupees ");
 
-  speech.lang = "en-IN";
-  speech.rate = 0.95;
-  speech.pitch = 1.1;
-  speech.volume = 1;
+    const speech = new SpeechSynthesisUtterance(cleanText);
 
-  const voices = window.speechSynthesis.getVoices();
+    speech.lang = "en-IN";
+    speech.rate = 0.95;
+    speech.pitch = 1.1;
+    speech.volume = 1;
 
-  const selectedVoice =
-    voices.find(v =>
-      v.lang === "en-IN" &&
-      /female|heera|neerja|raveena|veena/i.test(v.name)
-    ) ||
-    voices.find(v => v.lang === "en-IN") ||
-    voices.find(v => /female|zira|samantha/i.test(v.name)) ||
-    voices.find(v => v.lang.startsWith("en"));
+    const voices = window.speechSynthesis.getVoices();
 
-  if (selectedVoice) {
-    speech.voice = selectedVoice;
-  }
+    const selectedVoice =
+      voices.find(v =>
+        v.lang === "en-IN" &&
+        /female|heera|neerja|raveena|veena/i.test(v.name)
+      ) ||
+      voices.find(v => v.lang === "en-IN") ||
+      voices.find(v =>
+        /female|zira|samantha/i.test(v.name)
+      ) ||
+      voices.find(v => v.lang.startsWith("en"));
 
-  window.speechSynthesis.speak(speech);
+    if (selectedVoice) {
+      speech.voice = selectedVoice;
+    }
+
+    speaking = true;
+
+    if (voiceSession) {
+      setVoiceStatus("Esha is speaking...", true);
+    }
+
+    speech.onend = () => {
+      speaking = false;
+      resolve();
+    };
+
+    speech.onerror = () => {
+      speaking = false;
+      resolve();
+    };
+
+    window.speechSynthesis.speak(speech);
+
+  });
 }
-
-/* Load available browser voices */
 
 if ("speechSynthesis" in window) {
   window.speechSynthesis.getVoices();
 }
 
-/* 7. VOICE MUTE / UNMUTE */
-
-voiceButton.addEventListener("click", () => {
-  voiceEnabled = !voiceEnabled;
-
-  voiceButton.textContent = voiceEnabled ? "🔊" : "🔇";
-
-  voiceButton.title = voiceEnabled
-    ? "Mute voice"
-    : "Enable voice";
-
-  voiceButton.setAttribute("aria-label", voiceButton.title);
-
-  if (!voiceEnabled && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-});
-
-/* 8. SEND MESSAGE TO ESHA */
+/* 7. SEND MESSAGE TO ESHA */
 
 async function sendMessage(message) {
   message = message.trim();
 
-  if (!message || chatBusy) return;
+  if (!message || chatBusy) return false;
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
@@ -191,11 +181,14 @@ async function sendMessage(message) {
 
   chatInput.value = "";
   chatBusy = true;
-  micButton.disabled = true;
 
-  addMessage("Esha is thinking...", "bot");
+  if (voiceSession) {
+    setVoiceStatus("Thinking...", true);
+  }
 
-  const loading = chatMessages.lastElementChild;
+  const loading = addMessage("Esha is thinking...", "bot");
+
+  let success = false;
 
   try {
     const response = await fetch(ESHA_API_URL, {
@@ -229,8 +222,6 @@ async function sendMessage(message) {
 
     loading.textContent = reply;
 
-    /* Save conversation memory */
-
     chatHistory.push({
       role: "user",
       text: message
@@ -243,114 +234,263 @@ async function sendMessage(message) {
 
     chatHistory = chatHistory.slice(-20);
 
-    /* Speak Esha's response */
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
-    speakReply(reply);
+    await speakReply(reply);
+
+    success = true;
 
   } catch (error) {
+
     loading.textContent =
       "The live AI demo is currently unavailable. " +
-      "Please try again later or contact VOXORA AI.";
+      "Please try again later.";
+
+    if (voiceSession) {
+      stopSession();
+      setVoiceStatus("Connection error. Try again.");
+    }
 
   } finally {
+
     chatBusy = false;
-    micButton.disabled = false;
+
     chatMessages.scrollTop = chatMessages.scrollHeight;
-    chatInput.focus();
+
   }
+
+  return success;
 }
 
-/* 9. TEXT CHAT SUBMISSION */
+/* 8. TEXT CHAT */
 
 chatForm.addEventListener("submit", event => {
   event.preventDefault();
-  sendMessage(chatInput.value);
+
+  if (chatBusy) return;
+
+  const message = chatInput.value.trim();
+
+  if (!message) return;
+
+  if (voiceSession) {
+    stopSession();
+  }
+
+  sendMessage(message);
 });
 
-/* 10. MICROPHONE SPEECH RECOGNITION */
+/* 9. SPEECH RECOGNITION */
 
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
 
+function startListening() {
+
+  if (
+    !voiceSession ||
+    listening ||
+    speaking ||
+    chatBusy ||
+    !recognition
+  ) return;
+
+  try {
+
+    recognition.start();
+
+    listening = true;
+
+    setVoiceStatus("Listening...", true);
+
+  } catch (error) {
+
+    stopSession();
+
+    setVoiceStatus("Microphone unavailable. Try again.");
+
+  }
+}
+
+function startSession() {
+
+  if (voiceSession || chatBusy) return;
+
+  if (!SpeechRecognition) {
+
+    setVoiceStatus("Voice not supported in this browser.");
+
+    return;
+  }
+
+  voiceSession = true;
+  sessionId++;
+
+  startButton.disabled = true;
+  endButton.disabled = false;
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  startListening();
+}
+
+function stopSession() {
+
+  voiceSession = false;
+  sessionId++;
+
+  clearTimeout(restartTimer);
+
+  startButton.disabled = false;
+  endButton.disabled = true;
+
+  if (recognition && listening) {
+    try {
+      recognition.abort();
+    } catch (error) {}
+  }
+
+  listening = false;
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  speaking = false;
+
+  setVoiceStatus("Conversation ended");
+}
+
+/* 10. CONTINUOUS VOICE CONVERSATION */
+
 if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
+
+  recognition = new SpeechRecognition();
 
   recognition.lang = "en-IN";
   recognition.continuous = false;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
-  micButton.addEventListener("click", () => {
-    if (chatBusy) return;
+  recognition.onstart = () => {
 
-    if (listening) {
-      recognition.stop();
-      return;
-    }
+    listening = true;
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    setVoiceStatus("Listening...", true);
+
+  };
+
+  recognition.onresult = async event => {
+
+    if (!voiceSession || chatBusy) return;
+
+    const transcript =
+      event.results[0][0].transcript.trim();
+
+    if (!transcript) return;
+
+    const currentSession = sessionId;
 
     try {
-      recognition.start();
-    } catch (error) {
-      console.log("Microphone could not start.");
-    }
-  });
+      recognition.stop();
+    } catch (error) {}
 
-  recognition.onstart = () => {
-    listening = true;
-    micButton.textContent = "🔴";
-    micButton.title = "Stop listening";
-    chatInput.placeholder = "Listening...";
-  };
-
-  recognition.onresult = event => {
-    const transcript =
-      event.results[0][0].transcript;
-
-    chatInput.value = transcript;
-
-    sendMessage(transcript);
-  };
-
-  recognition.onerror = event => {
     listening = false;
-    micButton.textContent = "🎤";
 
-    if (event.error === "not-allowed") {
-      addMessage(
-        "Please allow microphone permission in your browser.",
-        "bot"
-      );
-    } else if (event.error === "no-speech") {
-      addMessage(
-        "I couldn't hear you. Please try again.",
-        "bot"
-      );
-    } else {
-      addMessage(
-        "Voice input is unavailable. Please try again or type your message.",
-        "bot"
-      );
+    const success = await sendMessage(transcript);
+
+    if (
+      success &&
+      voiceSession &&
+      currentSession === sessionId
+    ) {
+
+      restartTimer = setTimeout(() => {
+        startListening();
+      }, 600);
+
     }
+
   };
 
   recognition.onend = () => {
+
     listening = false;
-    micButton.textContent = "🎤";
-    micButton.title = "Speak to Esha";
-    chatInput.placeholder = "Type your message...";
+
+    if (voiceSession && !chatBusy && !speaking) {
+
+      clearTimeout(restartTimer);
+
+      restartTimer = setTimeout(() => {
+        startListening();
+      }, 600);
+
+    }
+
+  };
+
+  recognition.onerror = event => {
+
+    listening = false;
+
+    if (!voiceSession) return;
+
+    if (
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed"
+    ) {
+
+      stopSession();
+
+      setVoiceStatus("Allow microphone permission.");
+
+    } else if (event.error === "audio-capture") {
+
+      stopSession();
+
+      setVoiceStatus("Microphone not detected.");
+
+    } else if (event.error === "network") {
+
+      stopSession();
+
+      setVoiceStatus("Voice network error. Try again.");
+
+    }
+
   };
 
 } else {
+
+  startButton.disabled = true;
   micButton.disabled = true;
-  micButton.title = "Voice input not supported in this browser";
+
+  setVoiceStatus("Use Chrome or Edge for voice.");
+
 }
 
-/* 11. CLIENT ENQUIRY */
+/* 11. GOLD VOICE CONTROLS */
+
+startButton.addEventListener("click", startSession);
+
+endButton.addEventListener("click", stopSession);
+
+micButton.addEventListener("click", () => {
+
+  if (voiceSession) {
+    stopSession();
+  } else {
+    startSession();
+  }
+
+});
+
+endButton.disabled = true;
+
+/* 12. CLIENT ENQUIRY */
 
 const enquiryForm = document.getElementById("enquiryForm");
 const formStatus = document.getElementById("formStatus");
@@ -358,6 +498,7 @@ const formStatus = document.getElementById("formStatus");
 const BUSINESS_EMAIL = "YOUR_BUSINESS_EMAIL";
 
 enquiryForm.addEventListener("submit", event => {
+
   event.preventDefault();
 
   const name =
@@ -373,11 +514,13 @@ enquiryForm.addEventListener("submit", event => {
     document.getElementById("clientMessage").value.trim();
 
   if (BUSINESS_EMAIL === "YOUR_BUSINESS_EMAIL") {
+
     formStatus.textContent =
       "Enquiry is not enabled yet. " +
       "The agency business email must be configured.";
 
     return;
+
   }
 
   const subject =
@@ -399,37 +542,50 @@ enquiryForm.addEventListener("submit", event => {
     "Please send the prepared email to complete your enquiry.";
 
   window.location.href = mailto;
+
 });
 
-/* 12. SCROLL REVEAL */
+/* 13. SCROLL REVEAL */
 
 const revealItems = document.querySelectorAll(
   ".card, .project-card"
 );
 
 const revealObserver = new IntersectionObserver(entries => {
+
   entries.forEach(entry => {
+
     if (entry.isIntersecting) {
+
       entry.target.classList.add("visible");
+
       revealObserver.unobserve(entry.target);
+
     }
+
   });
+
 }, {
   threshold: 0.1
 });
 
 revealItems.forEach(item => revealObserver.observe(item));
 
-/* 13. CLOSE MOBILE MENU WITH ESC */
+/* 14. ESC KEY */
 
 document.addEventListener("keydown", event => {
+
   if (event.key === "Escape") {
+
     navLinks.classList.remove("open");
+
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.textContent = "☰";
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (voiceSession) {
+      stopSession();
     }
+
   }
+
 });
