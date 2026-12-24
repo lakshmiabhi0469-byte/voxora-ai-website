@@ -1,3 +1,4 @@
+
 /* =========================================
    VOXORA AI - PORTFOLIO JAVASCRIPT
 ========================================= */
@@ -8,56 +9,37 @@ const menuBtn = document.getElementById("menuBtn");
 const navLinks = document.getElementById("navLinks");
 
 menuBtn.addEventListener("click", () => {
-
   const isOpen = navLinks.classList.toggle("open");
-
   menuBtn.setAttribute("aria-expanded", String(isOpen));
-
   menuBtn.textContent = isOpen ? "✕" : "☰";
-
 });
 
 document.querySelectorAll(".nav-links a").forEach(link => {
-
   link.addEventListener("click", () => {
-
     navLinks.classList.remove("open");
-
     menuBtn.setAttribute("aria-expanded", "false");
-
     menuBtn.textContent = "☰";
-
   });
-
 });
 
 /* 2. ACTIVE NAVIGATION */
 
 const sections = document.querySelectorAll("main section[id]");
-
 const navItems = document.querySelectorAll(
   ".nav-links a:not(.nav-cta)"
 );
 
 const observer = new IntersectionObserver(entries => {
-
   entries.forEach(entry => {
-
     if (entry.isIntersecting) {
-
       navItems.forEach(link => {
-
         link.classList.toggle(
           "active",
           link.getAttribute("href") === "#" + entry.target.id
         );
-
       });
-
     }
-
   });
-
 }, {
   rootMargin: "-20% 0px -55% 0px"
 });
@@ -70,24 +52,22 @@ const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
 const chatMessages = document.getElementById("chatMessages");
 
+const ESHA_API_URL =
+  "https://voxora-ai-backend.lakshmiabhi0469.workers.dev/";
+
 let chatBusy = false;
 
 function addMessage(message, type) {
-
   const element = document.createElement("div");
 
   element.className = "message " + type;
-
   element.textContent = message;
 
   chatMessages.appendChild(element);
-
   chatMessages.scrollTop = chatMessages.scrollHeight;
-
 }
 
 chatForm.addEventListener("submit", async event => {
-
   event.preventDefault();
 
   const message = chatInput.value.trim();
@@ -97,7 +77,6 @@ chatForm.addEventListener("submit", async event => {
   addMessage(message, "user");
 
   chatInput.value = "";
-
   chatBusy = true;
 
   addMessage("Esha is thinking...", "bot");
@@ -105,21 +84,17 @@ chatForm.addEventListener("submit", async event => {
   const loading = chatMessages.lastElementChild;
 
   try {
+    const response = await fetch(ESHA_API_URL, {
+      method: "POST",
 
-    const response = await fetch(
-      "/.netlify/functions/esha",
-      {
-        method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
 
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          message: message
-        })
-      }
-    );
+      body: JSON.stringify({
+        message: message
+      })
+    });
 
     if (!response.ok) {
       throw new Error("Demo unavailable");
@@ -140,21 +115,15 @@ chatForm.addEventListener("submit", async event => {
     loading.textContent = reply;
 
   } catch (error) {
-
     loading.textContent =
       "The live AI demo is currently unavailable. " +
       "Please try again later or contact VOXORA AI.";
 
   } finally {
-
     chatBusy = false;
-
     chatMessages.scrollTop = chatMessages.scrollHeight;
-
     chatInput.focus();
-
   }
-
 });
 
 /* 4. CLIENT ENQUIRY */
@@ -162,15 +131,11 @@ chatForm.addEventListener("submit", async event => {
 const enquiryForm = document.getElementById("enquiryForm");
 const formStatus = document.getElementById("formStatus");
 
-/*
-  Replace this with your confirmed business email.
-  Do not publish with the placeholder unchanged.
-*/
+/* Replace with your confirmed business email. */
 
 const BUSINESS_EMAIL = "YOUR_BUSINESS_EMAIL";
 
 enquiryForm.addEventListener("submit", event => {
-
   event.preventDefault();
 
   const name =
@@ -186,13 +151,11 @@ enquiryForm.addEventListener("submit", event => {
     document.getElementById("clientMessage").value.trim();
 
   if (BUSINESS_EMAIL === "YOUR_BUSINESS_EMAIL") {
-
     formStatus.textContent =
       "Enquiry is not enabled yet. " +
       "The agency business email must be configured.";
 
     return;
-
   }
 
   const subject =
@@ -214,7 +177,6 @@ enquiryForm.addEventListener("submit", event => {
     "Please send the prepared email to complete your enquiry.";
 
   window.location.href = mailto;
-
 });
 
 /* 5. SCROLL REVEAL */
@@ -224,19 +186,12 @@ const revealItems = document.querySelectorAll(
 );
 
 const revealObserver = new IntersectionObserver(entries => {
-
   entries.forEach(entry => {
-
     if (entry.isIntersecting) {
-
       entry.target.classList.add("visible");
-
       revealObserver.unobserve(entry.target);
-
     }
-
   });
-
 }, {
   threshold: 0.1
 });
@@ -246,15 +201,9 @@ revealItems.forEach(item => revealObserver.observe(item));
 /* 6. CLOSE MOBILE MENU WITH ESC */
 
 document.addEventListener("keydown", event => {
-
   if (event.key === "Escape") {
-
     navLinks.classList.remove("open");
-
     menuBtn.setAttribute("aria-expanded", "false");
-
     menuBtn.textContent = "☰";
-
   }
-
 });
