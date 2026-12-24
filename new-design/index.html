@@ -4,288 +4,450 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VOXORA AI - Intelligent voice and chat assistants for businesses.">
-  <title>VOXORA AI | Intelligent Business Assistants</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./script.js" defer></script>
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="VOXORA AI — intelligent voice agents, chatbots and business automation.">
+  <title>VOXORA AI | Intelligent Business Automation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 
 <body>
 
-<header class="header">
-  <div class="container nav">
-    <a class="logo" href="#home">
-      VOXORA <span>AI</span>
-    </a>
+<header class="navbar">
+  <a href="#home" class="logo">VOXORA<span> AI</span><i>.</i></a>
 
-    <button id="menuBtn" class="menu-btn"
-      aria-label="Toggle navigation"
-      aria-expanded="false">☰</button>
+  <button id="menuToggle" class="menu-toggle"
+    aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 
-    <nav id="navLinks">
-      <a href="#home">Home</a>
-      <a href="#services">Services</a>
-      <a href="#process">Process</a>
-      <a href="#demo">Live Demo</a>
-      <a href="#about">About</a>
-      <a href="#contact" class="nav-contact">Let's Talk</a>
-    </nav>
-  </div>
+  <nav id="navMenu">
+    <a href="#home" class="nav-link active">Home</a>
+    <a href="#services" class="nav-link">Services</a>
+    <a href="#process" class="nav-link">Process</a>
+    <a href="#work" class="nav-link">Our Work</a>
+    <a href="#about" class="nav-link">About</a>
+    <a href="#contact" class="nav-contact">Let's Talk ↗</a>
+  </nav>
 </header>
 
 <main>
 
-<section id="home" class="hero">
-  <div class="container hero-content">
-    <div class="eyebrow">INTELLIGENT AUTOMATION</div>
+  <!-- HERO -->
+  <section class="hero section" id="home">
 
-    <h1>AI Assistants That <span>Speak For Your Business.</span></h1>
+    <div class="hero-content reveal">
+      <div class="eyebrow">
+        <span class="status-dot"></span>
+        INTELLIGENCE FOR THE NEXT ERA
+      </div>
 
-    <p>
-      Transform customer conversations with intelligent
-      voice and chat assistants designed to capture enquiries,
-      collect requirements and support your business.
-    </p>
+      <h1>
+        Make your business
+        <span class="gradient-text">work smarter.</span>
+      </h1>
 
-    <div class="actions">
-      <a href="#demo" class="btn primary">Explore Live Demo</a>
-      <a href="#contact" class="btn secondary">Build Your Assistant</a>
+      <p>
+        Transform the way your business works with intelligent
+        AI voice agents, chatbots and workflow automation
+        designed to simplify everyday operations.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#services" class="btn btn-primary">
+          Explore Solutions ↗
+        </a>
+        <a href="#work" class="btn btn-outline">
+          Discover Our Work
+        </a>
+      </div>
+
+      <div class="hero-note">
+        <span class="note-line"></span>
+        AI solutions designed around your business.
+      </div>
+
+      <div class="hero-trust">
+        <div><strong>AI</strong><span>Powered</span></div>
+        <div><strong>24/7</strong><span>Automation potential</span></div>
+        <div><strong>∞</strong><span>Possibilities</span></div>
+      </div>
     </div>
-  </div>
-</section>
 
-<section id="services" class="section">
-  <div class="container">
-    <div class="eyebrow">WHAT WE DO</div>
-    <h2>Our Services</h2>
+    <div class="hero-visual reveal" aria-hidden="true">
+      <div class="visual-glow"></div>
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit orbit-three"></div>
 
-    <div class="grid">
-      <article class="card">
-        <div class="number">01</div>
-        <h3>AI Voice Assistants</h3>
-        <p>Conversational assistants designed for customer enquiries and voice-based interactions.</p>
-      </article>
+      <div class="ai-core">
+        <div class="core-inner">
+          <span>V</span>
+          <small>AI</small>
+        </div>
+      </div>
 
-      <article class="card">
-        <div class="number">02</div>
-        <h3>AI Chat Assistants</h3>
-        <p>Website assistants that answer questions and collect customer requirements.</p>
-      </article>
+      <div class="float-card card-top">
+        ✦ Intelligent Systems
+      </div>
 
-      <article class="card">
-        <div class="number">03</div>
-        <h3>Business Automation</h3>
-        <p>Custom workflows for enquiry management, lead collection and appointment requests.</p>
-      </article>
+      <div class="float-card card-bottom">
+        <span class="live-dot"></span>
+        Automate Possibilities
+      </div>
+
+      <div class="orbit-point point-one"></div>
+      <div class="orbit-point point-two"></div>
     </div>
-  </div>
-</section>
 
-<section id="process" class="section">
-  <div class="container">
-    <div class="eyebrow">HOW IT WORKS</div>
-    <h2>Our Process</h2>
+  </section>
 
-    <div class="grid">
-      <article class="card">
-        <div class="number">01</div>
+  <!-- SERVICES -->
+  <section class="section services" id="services">
+
+    <div class="section-heading reveal">
+      <span class="eyebrow">WHAT WE BUILD</span>
+      <h2>Technology that
+        <span class="gradient-text">works for you.</span>
+      </h2>
+      <p>Smart digital solutions that improve customer
+        interactions and simplify business operations.</p>
+    </div>
+
+    <div class="service-grid">
+
+      <article class="service-card reveal">
+        <div class="service-icon">◉</div>
+        <span class="service-index">01 / VOICE</span>
+        <h3>AI Voice Agents</h3>
+        <p>Intelligent voice assistants that handle enquiries,
+          answer approved questions and guide conversations.</p>
+        <a href="#contact" class="card-link">Explore service ↗</a>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">⌘</div>
+        <span class="service-index">02 / CHAT</span>
+        <h3>AI Chatbots</h3>
+        <p>Smart website assistants that respond to customer
+          questions and help visitors find information.</p>
+        <a href="#contact" class="card-link">Explore service ↗</a>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">⟳</div>
+        <span class="service-index">03 / AUTOMATION</span>
+        <h3>Workflow Automation</h3>
+        <p>Connect business tools and automate repetitive
+          tasks with customized intelligent workflows.</p>
+        <a href="#contact" class="card-link">Explore service ↗</a>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">✧</div>
+        <span class="service-index">04 / CUSTOM AI</span>
+        <h3>Custom AI Solutions</h3>
+        <p>Purpose-built AI experiences designed around
+          your business requirements and customer needs.</p>
+        <a href="#contact" class="card-link">Explore service ↗</a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section process" id="process">
+
+    <div class="section-heading reveal">
+      <span class="eyebrow">OUR APPROACH</span>
+      <h2>From idea to
+        <span class="gradient-text">intelligence.</span>
+      </h2>
+      <p>A simple, collaborative process for creating
+        AI solutions that fit your business.</p>
+    </div>
+
+    <div class="process-grid">
+
+      <article class="process-item reveal">
+        <span class="process-number">01</span>
+        <div class="process-line"></div>
         <h3>Discover</h3>
-        <p>Understand your business and customer requirements.</p>
+        <p>Understand your business, customers and challenges.</p>
       </article>
 
-      <article class="card">
-        <div class="number">02</div>
-        <h3>Build</h3>
-        <p>Design an assistant around your business workflow.</p>
+      <article class="process-item reveal">
+        <span class="process-number">02</span>
+        <div class="process-line"></div>
+        <h3>Design</h3>
+        <p>Plan an AI solution around your requirements.</p>
       </article>
 
-      <article class="card">
-        <div class="number">03</div>
-        <h3>Launch</h3>
-        <p>Test, refine and prepare your assistant for deployment.</p>
+      <article class="process-item reveal">
+        <span class="process-number">03</span>
+        <div class="process-line"></div>
+        <h3>Develop & Test</h3>
+        <p>Configure, test and refine the solution.</p>
       </article>
+
+      <article class="process-item reveal">
+        <span class="process-number">04</span>
+        <div class="process-line"></div>
+        <h3>Deploy</h3>
+        <p>Deploy with your approval and agreed integrations.</p>
+      </article>
+
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="demo" class="section">
-  <div class="container">
-    <div class="eyebrow">INTERACTIVE EXPERIENCE</div>
-    <h2>Meet Esha</h2>
+  <!-- FEATURED PROJECT -->
+  <section class="section work" id="work">
 
-    <p class="section-description">
-      Try our AI customer enquiry assistant for a fictional
-      interior design business.
-    </p>
+    <div class="section-heading reveal">
+      <span class="eyebrow">FEATURED PROJECT</span>
+      <h2>Ideas brought to
+        <span class="gradient-text">life.</span>
+      </h2>
+      <p>Meet our AI voice assistant demonstration.</p>
+    </div>
 
-    <div class="assistant-layout">
+    <article class="project-card reveal">
 
-      <aside class="assistant-info card">
-        <div class="avatar large">E</div>
+      <div class="project-visual">
+        <div class="project-orb"></div>
 
-        <h3>Esha AI Assistant</h3>
-
-        <p>Interior Design Enquiry Assistant</p>
-
-        <div class="status">
-          <span class="dot"></span> Demo available
+        <div class="voice-circle">
+          <span>✦</span>
+          <strong>ESHA</strong>
+          <small>AI ASSISTANT</small>
         </div>
 
-        <div class="info-list">
-          <p>✓ Voice and text input</p>
-          <p>✓ Spoken AI responses</p>
-          <p>✓ Requirement collection</p>
-          <p>✓ Enquiry summary</p>
+        <div class="sound-bars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i>
         </div>
 
-        <small>
-          Esha is a fictional portfolio demonstration,
-          not a real interior design company.
-        </small>
-      </aside>
+        <span class="visual-caption">VOICE INTELLIGENCE</span>
+      </div>
 
-      <div class="chat-panel">
-
-        <div class="chat-header">
-          <div class="avatar">E</div>
-
-          <div>
-            <strong>Esha Assistant</strong>
-            <div class="muted">AI enquiry support</div>
-          </div>
-
-          <button id="resetChat" class="small-btn">
-            New chat
-          </button>
+      <div class="project-info">
+        <div class="project-tag">
+          <span class="live-dot"></span>
+          VOICE AGENT · DEMO PROJECT
         </div>
 
-        <div id="chatMessages"
-          class="chat-messages"
-          role="log"
-          aria-live="polite">
+        <h3>Meet Esha<span class="gradient-text">.</span></h3>
+
+        <p>
+          Esha is an AI-powered interior design enquiry
+          assistant created to demonstrate how voice agents
+          can interact with customers, answer approved
+          questions and collect project requirements.
+        </p>
+
+        <div class="project-features">
+          <span>Voice interaction</span>
+          <span>AI chat</span>
+          <span>Enquiry collection</span>
         </div>
 
-        <div class="voice-controls">
-          <button id="eshaMic" class="mic-btn"
-            aria-label="Start voice input">
-            <svg viewBox="0 0 24 24" width="23" height="23"
-              fill="none" stroke="currentColor"
-              stroke-width="1.8">
+        <a href="#esha-demo" class="btn btn-primary">
+          Talk to Esha ↗
+        </a>
+      </div>
+
+    </article>
+  </section>
+
+  <!-- ESHA INTERACTIVE DEMO -->
+  <section class="section esha-demo" id="esha-demo">
+
+    <div class="section-heading reveal">
+      <span class="eyebrow">INTERACTIVE AI EXPERIENCE</span>
+      <h2>Talk with <span class="gradient-text">Esha.</span></h2>
+      <p>Try a voice or text conversation about your
+        interior design project.</p>
+    </div>
+
+    <div class="esha-layout">
+
+      <aside class="esha-voice-panel">
+
+        <div class="esha-mic-ring">
+          <button id="eshaMic" class="esha-mic-button"
+            aria-label="Start or stop voice conversation">
+            <svg width="40" height="40" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="2" width="6" height="13" rx="3"/>
               <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
             </svg>
           </button>
-
-          <div class="voice-label">
-            <strong>Voice conversation</strong>
-            <div id="eshaStatus" class="muted">Ready to listen</div>
-          </div>
-
-          <button id="eshaStart" class="small-btn">Start</button>
-          <button id="eshaEnd" class="small-btn">Stop</button>
         </div>
 
-        <form id="chatForm" class="chat-form">
-          <input id="chatInput"
-            type="text"
-            placeholder="Type your message..."
-            autocomplete="off"
-            maxlength="2000"
-            required>
+        <h3>Esha AI Assistant</h3>
+        <p id="eshaStatus" role="status">Ready to listen</p>
 
-          <button class="btn primary" type="submit">Send</button>
+        <div class="esha-wave" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="esha-controls">
+          <button id="eshaStart" class="btn btn-primary" type="button">
+            Start Voice
+          </button>
+          <button id="eshaEnd" class="btn btn-outline" type="button">
+            Stop
+          </button>
+        </div>
+
+        <p class="esha-disclosure">
+          Fictional portfolio demonstration.
+          No real quotations or appointments.
+        </p>
+
+      </aside>
+
+      <div class="esha-chat-panel">
+
+        <div class="esha-chat-header">
+          <div>
+            <strong>Esha Assistant</strong>
+            <p>AI enquiry conversation</p>
+          </div>
+
+          <button id="resetChat" class="btn btn-outline" type="button">
+            New Chat
+          </button>
+        </div>
+
+        <div id="chatMessages" class="esha-messages"
+          role="log" aria-live="polite"></div>
+
+        <form id="chatForm" class="esha-chat-form">
+          <input id="chatInput" type="text"
+            placeholder="Type your message..."
+            maxlength="2000" autocomplete="off"
+            aria-label="Your message" required>
+          <button class="btn btn-primary" type="submit">Send</button>
         </form>
 
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="about" class="section">
-  <div class="container">
-    <div class="eyebrow">ABOUT VOXORA</div>
-    <h2>Building Intelligent Conversations</h2>
+  <!-- ABOUT -->
+  <section class="section about" id="about">
 
-    <p class="section-description">
-      VOXORA AI is an emerging AI automation agency focused
-      on building practical, customizable assistants for
-      businesses and customer interactions.
-    </p>
-  </div>
-</section>
+    <div class="about-content reveal">
+      <span class="eyebrow">ABOUT VOXORA AI</span>
 
-<section id="contact" class="section">
-  <div class="container">
-    <div class="eyebrow">GET IN TOUCH</div>
-    <h2>Let's Build Your AI Assistant</h2>
+      <h2>Human ideas.
+        <span class="gradient-text">Intelligent automation.</span>
+      </h2>
 
-    <p class="section-description">
-      Tell us about your business and the assistant you need.
-    </p>
+      <p>
+        VOXORA AI is an AI automation agency focused on
+        creating intelligent voice agents, chatbots and
+        customized digital solutions for businesses.
+      </p>
 
-    <div class="contact-layout">
+      <p>
+        Our goal is to simplify repetitive work, improve
+        customer interactions and help businesses explore
+        practical AI-powered automation.
+      </p>
 
-      <form id="enquiryForm" class="card contact-form">
+      <a href="#contact" class="btn btn-outline">
+        Work With Us ↗
+      </a>
+    </div>
 
-        <label for="clientName">Full name</label>
-        <input id="clientName" required placeholder="Your name">
+  </section>
 
-        <label for="businessName">Business name</label>
-        <input id="businessName" required placeholder="Your business">
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
 
-        <label for="clientPhone">Phone number</label>
-        <input id="clientPhone" type="tel" required
-          placeholder="Your contact number">
+    <div class="section-heading reveal">
+      <span class="eyebrow">LET'S CONNECT</span>
+      <h2>Build something
+        <span class="gradient-text">intelligent.</span>
+      </h2>
+      <p>Tell us about your business and the AI solution
+        you would like to build.</p>
+    </div>
 
-        <label for="serviceType">Service required</label>
-        <select id="serviceType" required>
-          <option value="">Select a service</option>
-          <option>AI Voice Assistant</option>
-          <option>AI Chat Assistant</option>
-          <option>Voice and Chat Assistant</option>
-          <option>Business Automation</option>
-          <option>Custom AI Solution</option>
-        </select>
+    <form id="enquiryForm" class="contact-form">
 
-        <label for="clientMessage">Project requirements</label>
-        <textarea id="clientMessage" rows="4" required
-          placeholder="Describe your business and requirements"></textarea>
+      <div class="form-grid">
 
-        <button type="submit" class="btn primary">
-          Send Enquiry via WhatsApp
-        </button>
+        <label>
+          Your name
+          <input id="clientName" type="text"
+            placeholder="Enter your name" required>
+        </label>
 
-        <p id="formStatus" class="muted" role="status"></p>
-      </form>
+        <label>
+          Business name
+          <input id="businessName" type="text"
+            placeholder="Enter business name" required>
+        </label>
 
-      <div class="card contact-info">
-        <h3>Contact VOXORA AI</h3>
+        <label>
+          Phone number
+          <input id="clientPhone" type="tel"
+            placeholder="Enter phone number" required>
+        </label>
 
-        <p>Connect directly to discuss your project.</p>
+        <label>
+          Service required
+          <select id="serviceType" required>
+            <option value="">Select a service</option>
+            <option>AI Voice Agents</option>
+            <option>AI Chatbots</option>
+            <option>Workflow Automation</option>
+            <option>Custom AI Solutions</option>
+            <option>Other</option>
+          </select>
+        </label>
 
-        <a class="btn primary"
-          href="https://wa.me/917975511818"
-          target="_blank"
-          rel="noopener noreferrer">
-          WhatsApp Us
-        </a>
-
-        <a class="btn secondary" href="tel:+917975511818">
-          Call Us
-        </a>
       </div>
 
-    </div>
-  </div>
-</section>
+      <label>
+        Project requirements
+        <textarea id="clientMessage" rows="5"
+          placeholder="Describe your project..." required></textarea>
+      </label>
+
+      <button type="submit" class="btn btn-primary">
+        Send Enquiry via WhatsApp ↗
+      </button>
+
+      <p id="formStatus" role="status"></p>
+
+    </form>
+
+    <a id="whatsappLink" class="btn btn-outline"
+      href="https://wa.me/917975511818"
+      target="_blank" rel="noopener noreferrer">
+      Chat on WhatsApp ↗
+    </a>
+
+  </section>
 
 </main>
 
-<footer>
-  <div class="container">
-    <strong>VOXORA AI</strong>
-    <p>© 2026 VOXORA AI. All rights reserved.</p>
-  </div>
+<footer class="footer">
+  <a href="#home" class="logo">VOXORA<span> AI</span><i>.</i></a>
+  <p>© <span id="year"></span> VOXORA AI. All rights reserved.</p>
+  <a href="#home">Back to top ↑</a>
 </footer>
 
 </body>
