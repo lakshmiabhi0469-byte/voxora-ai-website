@@ -1,6 +1,6 @@
-
 /* =========================================
    VOXORA AI - PORTFOLIO JAVASCRIPT
+   ESHA VOICE AI + CHAT MEMORY
 ========================================= */
 
 /* 1. MOBILE NAVIGATION */
@@ -46,7 +46,7 @@ const observer = new IntersectionObserver(entries => {
 
 sections.forEach(section => observer.observe(section));
 
-/* 3. ESHA AI CHAT DEMO */
+/* 3. ESHA AI CHAT */
 
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
@@ -56,10 +56,53 @@ const ESHA_API_URL =
   "https://voxora-ai-backend.lakshmiabhi0469.workers.dev/";
 
 let chatBusy = false;
-
-/* NEW: Conversation memory */
-
 let chatHistory = [];
+let voiceEnabled = true;
+let listening = false;
+
+/* 4. VOICE BUTTONS */
+
+const micButton = document.createElement("button");
+
+micButton.type = "button";
+micButton.textContent = "🎤";
+micButton.title = "Speak to Esha";
+micButton.setAttribute("aria-label", "Speak to Esha");
+
+micButton.style.cssText = `
+  background: #a477ff;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 20px;
+  margin: 5px;
+`;
+
+chatForm.appendChild(micButton);
+
+const voiceButton = document.createElement("button");
+
+voiceButton.type = "button";
+voiceButton.textContent = "🔊";
+voiceButton.title = "Mute voice";
+voiceButton.setAttribute("aria-label", "Mute voice");
+
+voiceButton.style.cssText = `
+  background: #20243b;
+  color: white;
+  border: 1px solid #a477ff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 20px;
+  margin: 5px;
+`;
+
+chatForm.appendChild(voiceButton);
+
+/* 5. CHAT MESSAGES */
 
 function addMessage(message, type) {
   const element = document.createElement("div");
@@ -71,17 +114,84 @@ function addMessage(message, type) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-chatForm.addEventListener("submit", async event => {
-  event.preventDefault();
+/* 6. ESHA SPEAKING VOICE */
 
-  const message = chatInput.value.trim();
+function speakReply(message) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) {
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const cleanText = message
+    .replace(/[*#_]/g, "")
+    .replace(/₹/g, "rupees ");
+
+  const speech = new SpeechSynthesisUtterance(cleanText);
+
+  speech.lang = "en-IN";
+  speech.rate = 0.95;
+  speech.pitch = 1.1;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const selectedVoice =
+    voices.find(v =>
+      v.lang === "en-IN" &&
+      /female|heera|neerja|raveena|veena/i.test(v.name)
+    ) ||
+    voices.find(v => v.lang === "en-IN") ||
+    voices.find(v => /female|zira|samantha/i.test(v.name)) ||
+    voices.find(v => v.lang.startsWith("en"));
+
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
+
+  window.speechSynthesis.speak(speech);
+}
+
+/* Load available browser voices */
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+}
+
+/* 7. VOICE MUTE / UNMUTE */
+
+voiceButton.addEventListener("click", () => {
+  voiceEnabled = !voiceEnabled;
+
+  voiceButton.textContent = voiceEnabled ? "🔊" : "🔇";
+
+  voiceButton.title = voiceEnabled
+    ? "Mute voice"
+    : "Enable voice";
+
+  voiceButton.setAttribute("aria-label", voiceButton.title);
+
+  if (!voiceEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+});
+
+/* 8. SEND MESSAGE TO ESHA */
+
+async function sendMessage(message) {
+  message = message.trim();
 
   if (!message || chatBusy) return;
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
 
   addMessage(message, "user");
 
   chatInput.value = "";
   chatBusy = true;
+  micButton.disabled = true;
 
   addMessage("Esha is thinking...", "bot");
 
@@ -119,7 +229,7 @@ chatForm.addEventListener("submit", async event => {
 
     loading.textContent = reply;
 
-    /* Save customer message and Esha's reply */
+    /* Save conversation memory */
 
     chatHistory.push({
       role: "user",
@@ -131,9 +241,11 @@ chatForm.addEventListener("submit", async event => {
       text: reply
     });
 
-    /* Keep the latest 20 messages */
-
     chatHistory = chatHistory.slice(-20);
+
+    /* Speak Esha's response */
+
+    speakReply(reply);
 
   } catch (error) {
     loading.textContent =
@@ -142,12 +254,103 @@ chatForm.addEventListener("submit", async event => {
 
   } finally {
     chatBusy = false;
+    micButton.disabled = false;
     chatMessages.scrollTop = chatMessages.scrollHeight;
     chatInput.focus();
   }
+}
+
+/* 9. TEXT CHAT SUBMISSION */
+
+chatForm.addEventListener("submit", event => {
+  event.preventDefault();
+  sendMessage(chatInput.value);
 });
 
-/* 4. CLIENT ENQUIRY */
+/* 10. MICROPHONE SPEECH RECOGNITION */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  micButton.addEventListener("click", () => {
+    if (chatBusy) return;
+
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.log("Microphone could not start.");
+    }
+  });
+
+  recognition.onstart = () => {
+    listening = true;
+    micButton.textContent = "🔴";
+    micButton.title = "Stop listening";
+    chatInput.placeholder = "Listening...";
+  };
+
+  recognition.onresult = event => {
+    const transcript =
+      event.results[0][0].transcript;
+
+    chatInput.value = transcript;
+
+    sendMessage(transcript);
+  };
+
+  recognition.onerror = event => {
+    listening = false;
+    micButton.textContent = "🎤";
+
+    if (event.error === "not-allowed") {
+      addMessage(
+        "Please allow microphone permission in your browser.",
+        "bot"
+      );
+    } else if (event.error === "no-speech") {
+      addMessage(
+        "I couldn't hear you. Please try again.",
+        "bot"
+      );
+    } else {
+      addMessage(
+        "Voice input is unavailable. Please try again or type your message.",
+        "bot"
+      );
+    }
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    micButton.textContent = "🎤";
+    micButton.title = "Speak to Esha";
+    chatInput.placeholder = "Type your message...";
+  };
+
+} else {
+  micButton.disabled = true;
+  micButton.title = "Voice input not supported in this browser";
+}
+
+/* 11. CLIENT ENQUIRY */
 
 const enquiryForm = document.getElementById("enquiryForm");
 const formStatus = document.getElementById("formStatus");
@@ -198,7 +401,7 @@ enquiryForm.addEventListener("submit", event => {
   window.location.href = mailto;
 });
 
-/* 5. SCROLL REVEAL */
+/* 12. SCROLL REVEAL */
 
 const revealItems = document.querySelectorAll(
   ".card, .project-card"
@@ -217,12 +420,16 @@ const revealObserver = new IntersectionObserver(entries => {
 
 revealItems.forEach(item => revealObserver.observe(item));
 
-/* 6. CLOSE MOBILE MENU WITH ESC */
+/* 13. CLOSE MOBILE MENU WITH ESC */
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     navLinks.classList.remove("open");
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.textContent = "☰";
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
   }
 });
