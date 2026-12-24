@@ -1,35 +1,359 @@
+
 /* =========================================
    VOXORA AI
-   ESHA VOICE + CHAT ASSISTANT
-   FUNCTIONAL UPDATE — ORIGINAL UI PRESERVED
+   ORIGINAL PREMIUM WEBSITE + ESHA ASSISTANT
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+
+  const $ = id => document.getElementById(id);
 
   const WORKER_URL =
     "https://voxora-ai-backend.lakshmiabhi0469.workers.dev/";
 
   const WHATSAPP = "917975511818";
 
-  /* ELEMENTS */
+  /* =====================================
+     1. ORIGINAL NAVIGATION
+  ===================================== */
 
-  const menuBtn = document.getElementById("menuBtn");
-  const navLinks = document.getElementById("navLinks");
+  const menuToggle = $("menuToggle");
+  const navMenu = $("navMenu");
 
-  const chatMessages = document.getElementById("chatMessages");
-  const chatForm = document.getElementById("chatForm");
-  const chatInput = document.getElementById("chatInput");
-  const resetChat = document.getElementById("resetChat");
+  if (menuToggle && navMenu) {
 
-  const micBtn = document.getElementById("eshaMic");
-  const startBtn = document.getElementById("eshaStart");
-  const stopBtn = document.getElementById("eshaEnd");
-  const status = document.getElementById("eshaStatus");
+    function closeMenu() {
+      navMenu.classList.remove("active");
+      menuToggle.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
 
-  const enquiryForm = document.getElementById("enquiryForm");
-  const formStatus = document.getElementById("formStatus");
+    menuToggle.addEventListener("click", () => {
 
-  const SpeechRecognition =
+      const open = navMenu.classList.toggle("active");
+
+      menuToggle.classList.toggle("active", open);
+
+      menuToggle.setAttribute(
+        "aria-expanded", String(open)
+      );
+
+    });
+
+    navMenu.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("click", event => {
+
+      if (
+        !navMenu.contains(event.target) &&
+        !menuToggle.contains(event.target)
+      ) {
+        closeMenu();
+      }
+
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+  }
+
+  /* =====================================
+     2. ORIGINAL SCROLL ANIMATIONS
+  ===================================== */
+
+  const revealElements =
+    document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+
+    const observer = new IntersectionObserver(
+      entries => {
+
+        entries.forEach(entry => {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+      { threshold: 0.1 }
+    );
+
+    revealElements.forEach(el => observer.observe(el));
+
+  } else {
+
+    revealElements.forEach(el => {
+      el.classList.add("visible");
+    });
+
+  }
+
+  /* =====================================
+     3. ACTIVE NAVIGATION
+  ===================================== */
+
+  const sections =
+    document.querySelectorAll("main section[id]");
+
+  const navLinks =
+    document.querySelectorAll(".nav-link");
+
+  function updateNavigation() {
+
+    let current = "home";
+
+    sections.forEach(section => {
+
+      if (
+        section.getBoundingClientRect().top < 180
+      ) {
+        current = section.id;
+      }
+
+    });
+
+    navLinks.forEach(link => {
+
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === "#" + current
+      );
+
+    });
+
+    const topButton = $("backToTop");
+
+    if (topButton) {
+      topButton.classList.toggle(
+        "visible", window.scrollY > 450
+      );
+    }
+
+  }
+
+  window.addEventListener(
+    "scroll", updateNavigation, { passive: true }
+  );
+
+  updateNavigation();
+
+  if ($("backToTop")) {
+
+    $("backToTop").addEventListener("click", () => {
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    });
+
+  }
+
+  if ($("year")) {
+    $("year").textContent = new Date().getFullYear();
+  }
+
+  /* =====================================
+     4. WHATSAPP CONTACT
+  ===================================== */
+
+  const whatsappLink = $("whatsappLink");
+
+  if (whatsappLink) {
+
+    const message =
+      "Hello VOXORA AI! I am interested in your " +
+      "AI automation services. I would like to " +
+      "discuss my business requirements.";
+
+    whatsappLink.href =
+      "https://wa.me/" + WHATSAPP +
+      "?text=" + encodeURIComponent(message);
+
+  }
+
+  /* =====================================
+     5. ESHA DEMO BUTTON
+  ===================================== */
+
+  const projectInfo =
+    document.querySelector(".project-info");
+
+  if (!projectInfo) return;
+
+  const demoButton = document.createElement("a");
+
+  demoButton.href = "#esha-demo";
+  demoButton.className = "btn btn-primary";
+  demoButton.textContent = "Talk to Esha ↗";
+
+  projectInfo.appendChild(demoButton);
+
+  /* =====================================
+     6. ESHA CONVERSATION PANEL
+  ===================================== */
+
+  const demo = document.createElement("section");
+
+  demo.id = "esha-demo";
+  demo.className = "section esha-demo";
+
+  demo.innerHTML = `
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        INTERACTIVE AI EXPERIENCE
+      </span>
+
+      <h2>
+        Talk with
+        <span class="gradient-text">Esha.</span>
+      </h2>
+
+      <p>
+        Experience a voice and chat assistant
+        for interior design enquiries.
+      </p>
+
+    </div>
+
+    <div class="esha-layout">
+
+      <aside class="esha-voice-panel">
+
+        <div class="esha-mic-ring">
+
+          <button id="eshaMic"
+            class="esha-mic-button"
+            aria-label="Start voice conversation">
+
+            <svg width="38" height="38"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6">
+
+              <rect x="9" y="2" width="6"
+                height="13" rx="3"/>
+
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2
+                M12 19v3 M8 22h8"/>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+        <h3>Esha AI Assistant</h3>
+
+        <p id="eshaStatus" role="status">
+          Ready to listen
+        </p>
+
+        <div class="esha-wave">
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="esha-controls">
+
+          <button id="eshaStart"
+            class="btn btn-primary">
+            Start Voice
+          </button>
+
+          <button id="eshaEnd"
+            class="btn btn-outline">
+            Stop
+          </button>
+
+        </div>
+
+        <p class="esha-disclosure">
+          Fictional portfolio demonstration.
+          No real quotations or appointments.
+        </p>
+
+      </aside>
+
+      <div class="esha-chat-panel">
+
+        <div class="esha-chat-header">
+
+          <div>
+            <strong>Esha Assistant</strong>
+            <p>AI enquiry conversation</p>
+          </div>
+
+          <button id="resetChat"
+            class="btn btn-outline">
+            New Chat
+          </button>
+
+        </div>
+
+        <div id="chatMessages"
+          class="esha-messages"
+          role="log"
+          aria-live="polite">
+        </div>
+
+        <form id="chatForm"
+          class="esha-chat-form">
+
+          <input id="chatInput"
+            placeholder="Type your message..."
+            maxlength="2000"
+            autocomplete="off"
+            required>
+
+          <button class="btn btn-primary"
+            type="submit">
+            Send
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  `;
+
+  const workSection = $("work");
+
+  workSection.insertAdjacentElement(
+    "afterend", demo
+  );
+
+  /* =====================================
+     7. CHAT AND VOICE ELEMENTS
+  ===================================== */
+
+  const messages = $("chatMessages");
+  const form = $("chatForm");
+  const input = $("chatInput");
+
+  const mic = $("eshaMic");
+  const start = $("eshaStart");
+  const stop = $("eshaEnd");
+  const status = $("eshaStatus");
+  const panel = demo.querySelector(".esha-voice-panel");
+
+  const Recognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
@@ -39,60 +363,32 @@ document.addEventListener("DOMContentLoaded", () => {
   let busy = false;
   let voiceMode = false;
   let listening = false;
-  let recognition = null;
-  let session = 0;
-  let controller = null;
-  let voiceTurn = 0;
   let speaking = false;
-  let listenTimer = null;
 
-  /* =====================================
-     1. MOBILE NAVIGATION
-  ===================================== */
+  let recognition = null;
+  let controller = null;
+  let timer = null;
 
-  menuBtn.addEventListener("click", () => {
+  let session = 0;
+  let voiceTurn = 0;
 
-    const open = navLinks.classList.toggle("open");
+  function setStatus(text) {
+    status.textContent = text;
+  }
 
-    menuBtn.setAttribute(
-      "aria-expanded",
-      String(open)
-    );
-
-  });
-
-  navLinks.querySelectorAll("a").forEach(link => {
-
-    link.addEventListener("click", () => {
-
-      navLinks.classList.remove("open");
-
-      menuBtn.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-    });
-
-  });
-
-  /* =====================================
-     2. CHAT INTERFACE
-  ===================================== */
-
-  function addMessage(role, message) {
+  function addMessage(role, text) {
 
     const bubble = document.createElement("div");
 
     bubble.className =
-      "message " + (role === "user" ? "user" : "ai");
+      "esha-message " +
+      (role === "user" ? "user" : "ai");
 
-    bubble.textContent = message;
+    bubble.textContent = text;
 
-    chatMessages.appendChild(bubble);
+    messages.appendChild(bubble);
 
-    chatMessages.scrollTop =
-      chatMessages.scrollHeight;
+    messages.scrollTop = messages.scrollHeight;
 
   }
 
@@ -100,16 +396,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     addMessage(
       "assistant",
-      "Hi! I'm Esha, your AI interior design enquiry assistant. " +
-      "I can help you explore design ideas and collect your project requirements. " +
-      "How can I help you today?"
+      "Hi! I'm Esha, a fictional AI interior " +
+      "design enquiry assistant. I can help you " +
+      "explore design ideas and collect your " +
+      "project requirements. How can I help?"
     );
-
-  }
-
-  function setStatus(message) {
-
-    status.textContent = message;
 
   }
 
@@ -117,20 +408,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     busy = value;
 
-    chatInput.disabled = value;
+    input.disabled = value;
 
-    chatForm.querySelector("button").disabled = value;
+    form.querySelector("button").disabled = value;
 
-    startBtn.disabled = value;
+    start.disabled = value;
 
   }
 
   function remember(role, content) {
 
-    history.push({
-      role: role,
-      content: content
-    });
+    history.push({ role, content });
 
     history = history.slice(-40);
 
@@ -139,20 +427,18 @@ document.addEventListener("DOMContentLoaded", () => {
   welcome();
 
   /* =====================================
-     3. AI CHAT REQUEST
+     8. AI BACKEND CONNECTION
   ===================================== */
 
-  async function sendMessage(message) {
+  async function sendMessage(text) {
 
-    const clean = message.trim();
+    const message = text.trim();
 
-    if (!clean || busy) return;
+    if (!message || busy) return;
 
     const currentSession = session;
 
-    addMessage("user", clean);
-
-    const previousHistory = history.slice(-40);
+    addMessage("user", message);
 
     setBusy(true);
 
@@ -173,21 +459,14 @@ document.addEventListener("DOMContentLoaded", () => {
         signal: controller.signal,
 
         body: JSON.stringify({
-
-          message: clean,
-
-          history: previousHistory
-
+          message: message,
+          history: history.slice(-40)
         })
 
       });
 
       if (!response.ok) {
-
-        throw new Error(
-          "Assistant connection failed"
-        );
-
+        throw new Error("Connection failed");
       }
 
       const data = await response.json();
@@ -200,13 +479,10 @@ document.addEventListener("DOMContentLoaded", () => {
           : "";
 
       if (!reply) {
-
-        throw new Error("Empty AI response");
-
+        throw new Error("Empty response");
       }
 
-      remember("user", clean);
-
+      remember("user", message);
       remember("assistant", reply);
 
       addMessage("assistant", reply);
@@ -223,15 +499,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (error) {
 
-      if (currentSession !== session) return;
-
-      if (error.name === "AbortError") return;
+      if (
+        currentSession !== session ||
+        error.name === "AbortError"
+      ) return;
 
       console.error(error);
 
       addMessage(
         "assistant",
-        "Sorry, I couldn't connect right now. Please try again."
+        "Sorry, I couldn't connect. Please try again."
       );
 
       stopVoice();
@@ -243,7 +520,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (currentSession === session) {
 
         setBusy(false);
-
         controller = null;
 
       }
@@ -253,18 +529,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =====================================
-     4. TEXT CHAT
+     9. TEXT CHAT
   ===================================== */
 
-  chatForm.addEventListener("submit", event => {
+  form.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    const message = chatInput.value.trim();
+    const message = input.value.trim();
 
     if (!message || busy) return;
 
-    chatInput.value = "";
+    input.value = "";
 
     stopVoice();
 
@@ -273,73 +549,59 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* =====================================
-     5. VOICE OUTPUT
+     10. SPOKEN AI RESPONSE
   ===================================== */
 
-  function speakReply(message) {
+  function speakReply(text) {
 
     if (!speech || !voiceMode) {
 
-      setStatus("Text reply available");
-
+      setStatus("Text response available");
       return;
 
     }
 
-    const currentTurn = ++voiceTurn;
+    const turn = ++voiceTurn;
 
     speech.cancel();
 
     const utterance =
-      new SpeechSynthesisUtterance(message);
+      new SpeechSynthesisUtterance(text);
 
     utterance.lang = "en-IN";
-
     utterance.rate = 0.95;
-
     utterance.pitch = 1;
 
     const voices = speech.getVoices();
 
     const voice =
-
       voices.find(v => v.lang === "en-IN") ||
-
       voices.find(v => v.lang === "en-GB") ||
+      voices.find(v => v.lang === "en-US");
 
-      voices.find(v => v.lang === "en-US") ||
+    if (voice) utterance.voice = voice;
 
-      voices.find(v => v.lang.startsWith("en"));
+    speaking = true;
 
-    if (voice) {
+    panel.classList.add("speaking");
 
-      utterance.voice = voice;
-
-    }
-
-    utterance.onstart = () => {
-
-      if (currentTurn !== voiceTurn) return;
-
-      speaking = true;
-
-      setStatus("Esha is speaking...");
-
-    };
+    setStatus("Esha is speaking...");
 
     utterance.onend = () => {
 
-      if (currentTurn !== voiceTurn) return;
+      if (turn !== voiceTurn) return;
 
       speaking = false;
 
+      panel.classList.remove("speaking");
+
       if (voiceMode) {
 
-        listenTimer = setTimeout(() => {
+        timer = setTimeout(() => {
 
           if (voiceMode) startListening();
 
-        }, 600);
+        }, 700);
 
       }
 
@@ -347,53 +609,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     utterance.onerror = () => {
 
-      if (currentTurn !== voiceTurn) return;
+      if (turn !== voiceTurn) return;
 
-      speaking = false;
+      stopVoice();
 
-      if (voiceMode) {
-
-        stopVoice();
-
-        setStatus("Voice output unavailable");
-
-      }
+      setStatus("Voice output unavailable");
 
     };
-
-    speaking = true;
 
     speech.speak(utterance);
 
   }
 
   /* =====================================
-     6. MICROPHONE INPUT
+     11. MICROPHONE RECOGNITION
   ===================================== */
 
-  if (SpeechRecognition) {
+  if (Recognition) {
 
-    recognition = new SpeechRecognition();
+    recognition = new Recognition();
 
     recognition.lang = "en-IN";
-
     recognition.continuous = false;
-
     recognition.interimResults = false;
 
     recognition.onstart = () => {
 
       if (!voiceMode) {
-
         recognition.abort();
-
         return;
-
       }
 
       listening = true;
 
-      micBtn.classList.add("listening");
+      panel.classList.add("listening");
 
       setStatus("Listening...");
 
@@ -408,40 +657,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!result.isFinal) return;
 
-      const message =
-        result[0].transcript.trim();
+      const message = result[0].transcript.trim();
 
       listening = false;
 
-      micBtn.classList.remove("listening");
+      panel.classList.remove("listening");
 
       try {
-
         recognition.stop();
-
       } catch (error) {}
 
-      if (message) {
-
-        sendMessage(message);
-
-      }
+      if (message) sendMessage(message);
 
     };
 
     recognition.onerror = event => {
 
-      listening = false;
-
-      micBtn.classList.remove("listening");
-
       if (event.error === "aborted") return;
 
-      voiceMode = false;
+      stopVoice();
 
       if (event.error === "not-allowed") {
 
-        setStatus("Allow microphone access");
+        setStatus("Please allow microphone access");
 
       } else if (event.error === "no-speech") {
 
@@ -449,7 +687,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       } else {
 
-        setStatus("Microphone unavailable. Try again.");
+        setStatus("Microphone unavailable");
 
       }
 
@@ -459,7 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       listening = false;
 
-      micBtn.classList.remove("listening");
+      panel.classList.remove("listening");
 
       if (voiceMode && !busy && !speaking) {
 
@@ -472,15 +710,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =====================================
-     7. VOICE CONTROLS
+     12. VOICE CONTROLS
   ===================================== */
 
   function startListening() {
 
     if (!recognition) {
 
-      setStatus("Try Chrome or Edge for voice input");
-
+      setStatus("Use Chrome or Edge for voice");
       return;
 
     }
@@ -488,8 +725,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (
       !voiceMode ||
       listening ||
-      busy ||
-      speaking
+      speaking ||
+      busy
     ) return;
 
     try {
@@ -503,10 +740,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
 
       listening = false;
-
       voiceMode = false;
 
-      setStatus("Please press Start again");
+      setStatus("Press Start to try again");
 
     }
 
@@ -516,18 +752,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (busy || voiceMode) return;
 
-    if (!recognition) {
+    if (!recognition || !speech) {
 
-      setStatus("Try Chrome or Edge for voice input");
-
-      return;
-
-    }
-
-    if (!speech) {
-
-      setStatus("Speech output is not supported");
-
+      setStatus("Voice is not supported here");
       return;
 
     }
@@ -541,155 +768,70 @@ document.addEventListener("DOMContentLoaded", () => {
   function stopVoice() {
 
     voiceMode = false;
-
     listening = false;
-
     speaking = false;
 
     voiceTurn++;
 
-    clearTimeout(listenTimer);
+    clearTimeout(timer);
 
     if (recognition) {
 
       try {
-
         recognition.abort();
-
       } catch (error) {}
 
     }
 
-    if (speech) {
+    if (speech) speech.cancel();
 
-      speech.cancel();
-
-    }
-
-    micBtn.classList.remove("listening");
+    panel.classList.remove(
+      "listening", "speaking"
+    );
 
     setStatus("Voice stopped");
 
   }
 
-  startBtn.addEventListener("click", startVoice);
+  start.addEventListener("click", startVoice);
 
-  stopBtn.addEventListener("click", stopVoice);
+  stop.addEventListener("click", stopVoice);
 
-  micBtn.addEventListener("click", () => {
+  mic.addEventListener("click", () => {
 
     if (voiceMode) {
-
       stopVoice();
-
     } else {
-
       startVoice();
-
     }
 
   });
 
   /* =====================================
-     8. NEW CONVERSATION
+     13. NEW CONVERSATION
   ===================================== */
 
-  resetChat.addEventListener("click", () => {
+  $("resetChat").addEventListener("click", () => {
 
     session++;
 
-    if (controller) {
+    if (controller) controller.abort();
 
-      controller.abort();
-
-      controller = null;
-
-    }
+    controller = null;
 
     stopVoice();
 
     history = [];
 
-    chatMessages.replaceChildren();
+    messages.replaceChildren();
 
-    chatInput.value = "";
+    input.value = "";
 
     setBusy(false);
 
     setStatus("Ready to listen");
 
     welcome();
-
-  });
-
-  /* =====================================
-     9. WHATSAPP CLIENT ENQUIRY
-  ===================================== */
-
-  enquiryForm.addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    const name =
-      document.getElementById("clientName")
-        .value.trim();
-
-    const business =
-      document.getElementById("businessName")
-        .value.trim();
-
-    const phone =
-      document.getElementById("clientPhone")
-        .value.trim();
-
-    const service =
-      document.getElementById("serviceType")
-        .value;
-
-    const requirements =
-      document.getElementById("clientMessage")
-        .value.trim();
-
-    const message = [
-
-      "Hello VOXORA AI,",
-
-      "",
-
-      "I would like to enquire about your AI services.",
-
-      "",
-
-      "Name: " + name,
-
-      "Business: " + business,
-
-      "Phone: " + phone,
-
-      "Service: " + service,
-
-      "",
-
-      "Project requirements:",
-
-      requirements
-
-    ].join("\n");
-
-    const url =
-      "https://wa.me/" +
-      WHATSAPP +
-      "?text=" +
-      encodeURIComponent(message);
-
-    formStatus.textContent =
-      "Opening WhatsApp. Please send the prepared message.";
-
-    window.open(
-      url,
-      "_blank",
-      "noopener,noreferrer"
-    );
 
   });
 
