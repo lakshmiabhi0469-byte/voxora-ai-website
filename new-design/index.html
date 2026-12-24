@@ -12,6 +12,270 @@
   <title>VOXORA AI | AI & Web Solutions</title>
 
   <link rel="stylesheet" href="style.css">
+
+  <!-- LIVE DEMO DESIGN ONLY -->
+  <style>
+    #demo.demo-section {
+      display: block;
+      scroll-margin-top: 100px;
+    }
+
+    #demo .section-heading {
+      margin-bottom: 30px;
+    }
+
+    #demo .esha-studio {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      padding: 24px;
+      background: #080808;
+      border: 1px solid #d99522;
+      border-radius: 26px;
+      box-shadow: 0 0 35px #ff990025;
+      color: #fff;
+    }
+
+    #demo .esha-conversation,
+    #demo .esha-voice-panel {
+      min-width: 0;
+      background: #101010;
+      border: 1px solid #493414;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    #demo .esha-chat-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #493414;
+    }
+
+    #demo .esha-logo {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#ffdc68,#ed8b00);
+      color: #000;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    #demo .esha-online,
+    #demo .esha-subtitle {
+      color: #e9b54e;
+    }
+
+    #demo #chatMessages {
+      height: 340px;
+      overflow-y: auto;
+      padding: 15px 4px;
+    }
+
+    #demo .message {
+      padding: 13px 16px;
+      border-radius: 16px;
+      margin: 12px 0;
+      max-width: 88%;
+      line-height: 1.5;
+      color: white;
+      overflow-wrap: anywhere;
+    }
+
+    #demo .message.bot {
+      background: #222;
+      border: 1px solid #393939;
+    }
+
+    #demo .message.user {
+      background: #613800;
+      border: 1px solid #b9760c;
+      margin-left: auto;
+    }
+
+    #demo .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    #demo .chat-form input {
+      flex: 1;
+      min-width: 0;
+      background: #080808;
+      border: 1px solid #b98225;
+      border-radius: 12px;
+      padding: 12px;
+      color: white;
+    }
+
+    #demo .send-btn,
+    #demo .esha-control {
+      background: linear-gradient(135deg,#ffd45a,#ed8900);
+      color: #080808;
+      font-weight: 800;
+      border: 0;
+      border-radius: 30px;
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+
+    #demo .esha-conversation small {
+      display: block;
+      margin-top: 12px;
+      color: #aaa;
+    }
+
+    #demo .esha-voice-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      background: radial-gradient(circle,#392000,#080808 70%);
+    }
+
+    #demo .esha-voice-heading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    #demo .esha-voice-heading h2 {
+      color: #ffc34b;
+      font-size: 36px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    #demo .gold-line {
+      height: 1px;
+      width: 45px;
+      background: #e6a52b;
+    }
+
+    #demo .esha-subtitle {
+      margin: 0;
+    }
+
+    #demo .esha-orb-area {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 30px 0;
+    }
+
+    #demo .esha-mic {
+      position: relative;
+      z-index: 2;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid #ffd55c;
+      color: #ffc13b;
+      background: radial-gradient(circle,#392000,#080808);
+      box-shadow:
+        0 0 0 8px #392100,
+        0 0 0 10px #e89b16,
+        0 0 30px #ff9900,
+        0 0 65px #ff990066;
+      cursor: pointer;
+    }
+
+    #demo .esha-mic svg {
+      width: 55px;
+      height: 70px;
+    }
+
+    #demo .esha-wave {
+      height: 35px;
+      flex: 1;
+      max-width: 65px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ffb51c 0px,
+        #ffb51c 3px,
+        transparent 3px,
+        transparent 8px
+      );
+      clip-path: polygon(
+        0 45%, 15% 30%, 30% 10%, 50% 0,
+        70% 20%, 85% 35%, 100% 45%,
+        100% 55%, 85% 65%, 70% 80%,
+        50% 100%, 30% 90%, 15% 70%, 0 55%
+      );
+    }
+
+    #demo .esha-status {
+      color: #ffc34b;
+      border: 1px solid #b87c16;
+      border-radius: 25px;
+      padding: 8px 20px;
+      font-weight: 700;
+    }
+
+    #demo .esha-control {
+      width: min(100%, 260px);
+    }
+
+    #demo #eshaEnd {
+      background: #171717;
+      color: #ffc34b;
+      border: 1px solid #a66c18;
+    }
+
+    #demo .esha-control:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    #demo .esha-voice-panel.active .esha-mic {
+      animation: eshaPulse 1.3s infinite alternate;
+    }
+
+    #demo .esha-voice-panel.active .esha-wave {
+      animation: eshaWave .5s infinite alternate;
+    }
+
+    @keyframes eshaPulse {
+      to { filter: brightness(1.4); }
+    }
+
+    @keyframes eshaWave {
+      to { transform: scaleY(.45); }
+    }
+
+    @media (max-width: 760px) {
+      #demo .esha-studio {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      #demo .esha-voice-panel {
+        grid-row: 1;
+      }
+
+      #demo #chatMessages {
+        height: 260px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #demo .esha-mic,
+      #demo .esha-wave {
+        animation: none !important;
+      }
+    }
+  </style>
+
 </head>
 
 <body>
@@ -231,77 +495,145 @@
 
 </section>
 
-<!-- LIVE DEMO -->
+<!-- LIVE DEMO — UPDATED -->
 
-<section id="demo" class="section split-section">
+<section id="demo" class="section demo-section">
 
-  <div class="section-copy">
+  <div class="section-heading">
 
     <div class="eyebrow">● LIVE DEMO</div>
 
     <h2>
-      Meet Esha –<br>
+      Meet Esha –
       <span class="orange">Your AI Receptionist.</span>
     </h2>
 
     <p>
-      Explore a customer enquiry assistant designed
+      Experience an intelligent voice and chat assistant
       for a fictional interior design business.
     </p>
 
-    <ul class="check-list">
-      <li>Customer enquiry assistance</li>
-      <li>Service information</li>
-      <li>Project requirement collection</li>
-      <li>Interactive conversation</li>
-    </ul>
-
-    <a href="#esha-chat" class="btn primary">
-      Try Esha Now →
-    </a>
-
   </div>
 
-  <div class="chat-panel" id="esha-chat">
+  <div id="esha-chat" class="esha-studio">
 
-    <div class="chat-header">
-      <div class="avatar">E</div>
+    <!-- LEFT: CONVERSATION -->
 
-      <div>
-        <strong>Esha AI</strong>
-        <div class="online">● Demo assistant</div>
-      </div>
-    </div>
+    <div class="esha-conversation">
 
-    <div id="chatMessages"
-         class="chat-messages"
-         aria-live="polite">
+      <div class="esha-chat-title">
 
-      <div class="message bot">
-        Hello! I'm Esha. How can I help with
-        your interior design enquiry?
+        <div class="esha-logo">E</div>
+
+        <div>
+          <strong>Esha AI</strong>
+          <div class="esha-online">● Demo Assistant</div>
+        </div>
+
       </div>
 
+      <div id="chatMessages"
+           class="chat-messages"
+           aria-live="polite">
+
+        <div class="message bot">
+          Hello! I'm Esha. How can I help with
+          your interior design enquiry?
+        </div>
+
+      </div>
+
+      <form id="chatForm" class="chat-form">
+
+        <input id="chatInput"
+               type="text"
+               placeholder="Type your message..."
+               maxlength="1000"
+               required>
+
+        <button type="submit"
+                class="send-btn"
+                aria-label="Send message">
+          ➤
+        </button>
+
+      </form>
+
+      <small>
+        Fictional demonstration. Please do not share
+        sensitive personal information.
+      </small>
+
     </div>
 
-    <form id="chatForm" class="chat-form">
+    <!-- RIGHT: GOLD VOICE ASSISTANT -->
 
-      <input id="chatInput"
-             type="text"
-             placeholder="Ask Esha..."
-             maxlength="1000"
-             required>
+    <div class="esha-voice-panel">
 
-      <button type="submit" class="send-btn">
-        ➜
+      <div class="esha-voice-heading">
+        <span class="gold-line"></span>
+        <h2>ESHA</h2>
+        <span class="gold-line"></span>
+      </div>
+
+      <p class="esha-subtitle">
+        AI Voice Assistant
+      </p>
+
+      <div class="esha-orb-area">
+
+        <div class="esha-wave left-wave"></div>
+
+        <button id="eshaMic"
+                type="button"
+                class="esha-mic"
+                aria-label="Start voice conversation">
+
+          <svg viewBox="0 0 100 120"
+               aria-hidden="true">
+
+            <rect x="34" y="8"
+                  width="32" height="65"
+                  rx="16"
+                  fill="currentColor"/>
+
+            <path d="M20 52 V60
+                     C20 81 33 92 50 92
+                     C67 92 80 81 80 60 V52
+                     M50 92 V108 M32 109 H68"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="7"
+                  stroke-linecap="round"/>
+
+          </svg>
+
+        </button>
+
+        <div class="esha-wave right-wave"></div>
+
+      </div>
+
+      <div id="eshaStatus"
+           class="esha-status"
+           role="status">
+        Ready to listen
+      </div>
+
+      <button id="eshaStart"
+              type="button"
+              class="esha-control">
+        Start Conversation
       </button>
 
-    </form>
+      <button id="eshaEnd"
+              type="button"
+              class="esha-control"
+              disabled>
+        End Conversation
+      </button>
 
-    <small>
-      Fictional demonstration. Please do not share
-      sensitive personal information.
-    </small>
+    </div>
 
   </div>
 
