@@ -57,6 +57,10 @@ const ESHA_API_URL =
 
 let chatBusy = false;
 
+/* NEW: Conversation memory */
+
+let chatHistory = [];
+
 function addMessage(message, type) {
   const element = document.createElement("div");
 
@@ -92,7 +96,8 @@ chatForm.addEventListener("submit", async event => {
       },
 
       body: JSON.stringify({
-        message: message
+        message: message,
+        history: chatHistory.slice(-20)
       })
     });
 
@@ -114,6 +119,22 @@ chatForm.addEventListener("submit", async event => {
 
     loading.textContent = reply;
 
+    /* Save customer message and Esha's reply */
+
+    chatHistory.push({
+      role: "user",
+      text: message
+    });
+
+    chatHistory.push({
+      role: "model",
+      text: reply
+    });
+
+    /* Keep the latest 20 messages */
+
+    chatHistory = chatHistory.slice(-20);
+
   } catch (error) {
     loading.textContent =
       "The live AI demo is currently unavailable. " +
@@ -130,8 +151,6 @@ chatForm.addEventListener("submit", async event => {
 
 const enquiryForm = document.getElementById("enquiryForm");
 const formStatus = document.getElementById("formStatus");
-
-/* Replace with your confirmed business email. */
 
 const BUSINESS_EMAIL = "YOUR_BUSINESS_EMAIL";
 
