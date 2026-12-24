@@ -1,494 +1,612 @@
-
-/* VOXORA AI — ESHA VOICE + CHAT */
+/* =========================================
+   VOXORA AI - ESHA ASSISTANT
+   CHAT + VOICE INPUT + ENQUIRY MEMORY
+========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
   const $ = id => document.getElementById(id);
 
-  const WORKER_URL =
+  const menuBtn = $("menuBtn");
+  const navLinks = $("navLinks");
+
+  const chatForm = $("chatForm");
+  const chatInput = $("chatInput");
+  const chatMessages = $("chatMessages");
+
+  const micButton = $("eshaMic");
+  const startButton = $("eshaStart");
+  const endButton = $("eshaEnd");
+  const voiceStatus = $("eshaStatus");
+
+  const voicePanel =
+    document.querySelector(".esha-voice-panel");
+
+  const enquiryForm = $("enquiryForm");
+  const formStatus = $("formStatus");
+
+  const ESHA_API_URL =
     "https://voxora-ai-backend.lakshmiabhi0469.workers.dev/";
 
-  const WHATSAPP = "917975511818";
-
-  /* NAVIGATION */
-
-  const menu = $("menuToggle");
-  const nav = $("navMenu");
-
-  function closeMenu() {
-    nav.classList.remove("active");
-    menu.setAttribute("aria-expanded", "false");
-  }
-
-  menu.addEventListener("click", () => {
-    const open = nav.classList.toggle("active");
-    menu.setAttribute("aria-expanded", String(open));
-  });
-
-  nav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", closeMenu);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeMenu();
-  });
-
-  function updateNavigation() {
-    let current = "home";
-
-    document.querySelectorAll("main section[id]")
-      .forEach(section => {
-        if (section.getBoundingClientRect().top < 180) {
-          current = section.id;
-        }
-      });
-
-    nav.querySelectorAll(".nav-link").forEach(link => {
-      link.classList.toggle(
-        "active",
-        link.getAttribute("href") === "#" + current
-      );
-    });
-  }
-
-  window.addEventListener("scroll", updateNavigation, {
-    passive: true
-  });
-
-  updateNavigation();
-
-  /* SCROLL EFFECTS */
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll(".reveal").forEach(el => {
-      observer.observe(el);
-    });
-  }
-
-  $("year").textContent = new Date().getFullYear();
-
-  /* ESHA ELEMENTS */
-
-  const messages = $("chatMessages");
-  const form = $("chatForm");
-  const input = $("chatInput");
-
-  const mic = $("eshaMic");
-  const start = $("eshaStart");
-  const stop = $("eshaEnd");
-  const status = $("eshaStatus");
-  const panel = document.querySelector(".esha-voice-panel");
-
-  const Recognition =
+  const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  const speech = window.speechSynthesis;
-
-  let history = [];
-  let busy = false;
-  let voiceMode = false;
+  let chatHistory = [];
+  let chatBusy = false;
+  let voiceSession = false;
   let listening = false;
-  let speaking = false;
   let recognition = null;
-  let controller = null;
-  let timer = null;
-  let session = 0;
-  let voiceTurn = 0;
+  let restartTimer = null;
+  let sessionId = 0;
 
-  function setStatus(text) {
-    status.textContent = text;
+  /* MOBILE NAVIGATION */
+
+  if (menuBtn && navLinks) {
+
+    menuBtn.addEventListener("click", () => {
+
+      const open = navLinks.classList.toggle("open");
+
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.textContent = open ? "✕" : "☰";
+
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+
+      link.addEventListener("click", () => {
+
+        navLinks.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+
+      });
+
+    });
+
   }
 
-  function addMessage(role, text) {
-    const bubble = document.createElement("div");
+  /* CHAT DISPLAY */
 
-    bubble.className =
-      "esha-message " +
-      (role === "user" ? "user" : "ai");
+  function addMessage(message, type) {
 
-    bubble.textContent = text;
+    if (!chatMessages) return null;
 
-    messages.appendChild(bubble);
-    messages.scrollTop = messages.scrollHeight;
+    const element = document.createElement("div");
+
+    element.className = "message " + type;
+    element.textContent = message;
+
+    chatMessages.appendChild(element);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    return element;
+
   }
 
-  function welcome() {
-    addMessage(
-      "assistant",
-      "Hi! I'm Esha, your AI interior design enquiry " +
-      "assistant. I can help you explore design ideas " +
-      "and collect your project requirements. " +
-      "How can I help you today?"
-    );
+  /* VOICE STATUS */
+
+  function setVoiceStatus(message, active = false) {
+
+    if (voiceStatus) {
+      voiceStatus.textContent = message;
+    }
+
+    if (voicePanel) {
+      voicePanel.classList.toggle("active", active);
+    }
+
+    if (micButton) {
+
+      micButton.setAttribute(
+        "aria-label",
+        voiceSession
+          ? "End voice conversation"
+          : "Start voice conversation"
+      );
+
+    }
+
   }
 
-  function setBusy(value) {
-    busy = value;
-    input.disabled = value;
-    form.querySelector("button").disabled = value;
-    start.disabled = value;
-  }
+  /* SEND MESSAGE TO ESHA */
 
-  function remember(role, content) {
-    history.push({ role, content });
-    history = history.slice(-40);
-  }
+  async function sendMessage(message) {
 
-  welcome();
+    message = message.trim();
 
-  /* AI BACKEND */
+    if (!message || chatBusy) return false;
 
-  async function sendMessage(text) {
-    const message = text.trim();
+    chatBusy = true;
 
-    if (!message || busy) return;
+    addMessage(message, "user");
 
-    const currentSession = session;
+    if (chatInput) chatInput.value = "";
 
-    addMessage("user", message);
-    setBusy(true);
-    setStatus("Esha is thinking...");
+    if (voiceSession) {
+      setVoiceStatus("Esha is thinking...", true);
+    }
 
-    controller = new AbortController();
+    const loading = addMessage("Esha is thinking...", "bot");
 
     try {
-      const response = await fetch(WORKER_URL, {
+
+      const response = await fetch(ESHA_API_URL, {
+
         method: "POST",
+
         headers: {
           "Content-Type": "application/json"
         },
-        signal: controller.signal,
+
         body: JSON.stringify({
+
           message: message,
-          history: history.slice(-40)
+
+          history: chatHistory.slice(-20)
+
         })
+
       });
 
       if (!response.ok) {
-        throw new Error("Connection failed");
+        throw new Error("Backend error: " + response.status);
       }
 
       const data = await response.json();
 
-      if (currentSession !== session) return;
-
       const reply =
-        typeof data.reply === "string"
-          ? data.reply.trim()
-          : "";
+        data.reply ||
+        data.response ||
+        data.text ||
+        data.message;
 
-      if (!reply) {
-        throw new Error("Empty AI response");
+      if (typeof reply !== "string" || !reply.trim()) {
+        throw new Error("Invalid AI response");
       }
 
-      remember("user", message);
-      remember("assistant", reply);
+      if (loading) loading.textContent = reply;
 
-      addMessage("assistant", reply);
+      /* Save conversation history */
 
-      if (voiceMode) {
-        speakReply(reply);
-      } else {
-        setStatus("Ready");
+      chatHistory.push({
+        role: "user",
+        text: message
+      });
+
+      chatHistory.push({
+        role: "model",
+        text: reply
+      });
+
+      chatHistory = chatHistory.slice(-20);
+
+      if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
       }
+
+      return true;
 
     } catch (error) {
-      if (
-        currentSession !== session ||
-        error.name === "AbortError"
-      ) return;
 
-      console.error(error);
+      console.error("Esha API error:", error);
 
-      addMessage(
-        "assistant",
-        "Sorry, I couldn't connect right now. Please try again."
-      );
+      if (loading) {
+        loading.textContent =
+          "Unable to connect to Esha. Please try again.";
+      }
 
-      stopVoice();
-      setStatus("Connection unavailable");
+      if (voiceSession) {
+        stopSession();
+        setVoiceStatus("Connection error. Please retry.");
+      }
+
+      return false;
 
     } finally {
-      if (currentSession === session) {
-        setBusy(false);
-        controller = null;
-      }
+
+      chatBusy = false;
+
     }
+
   }
 
   /* TEXT CHAT */
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  if (chatForm && chatInput) {
 
-    const message = input.value.trim();
+    chatForm.addEventListener("submit", event => {
 
-    if (!message || busy) return;
+      event.preventDefault();
 
-    input.value = "";
-    stopVoice();
-    sendMessage(message);
-  });
+      if (chatBusy) return;
 
-  /* VOICE OUTPUT */
+      const message = chatInput.value.trim();
 
-  function speakReply(text) {
-    if (!speech || !voiceMode) {
-      setStatus("Text reply available");
-      return;
-    }
+      if (!message) return;
 
-    const turn = ++voiceTurn;
+      if (voiceSession) stopSession();
 
-    speech.cancel();
+      sendMessage(message);
 
-    const utterance =
-      new SpeechSynthesisUtterance(text);
+    });
 
-    utterance.lang = "en-IN";
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-
-    const voices = speech.getVoices();
-
-    const voice =
-      voices.find(v => v.lang === "en-IN") ||
-      voices.find(v => v.lang === "en-GB") ||
-      voices.find(v => v.lang === "en-US") ||
-      voices.find(v => v.lang.startsWith("en"));
-
-    if (voice) utterance.voice = voice;
-
-    speaking = true;
-    panel.classList.add("speaking");
-    setStatus("Esha is speaking...");
-
-    utterance.onend = () => {
-      if (turn !== voiceTurn) return;
-
-      speaking = false;
-      panel.classList.remove("speaking");
-
-      if (voiceMode) {
-        timer = setTimeout(startListening, 700);
-      }
-    };
-
-    utterance.onerror = () => {
-      if (turn !== voiceTurn) return;
-
-      stopVoice();
-      setStatus("Voice output unavailable");
-    };
-
-    speech.speak(utterance);
   }
 
-  /* MICROPHONE INPUT */
-
-  if (Recognition) {
-    recognition = new Recognition();
-
-    recognition.lang = "en-IN";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onstart = () => {
-      if (!voiceMode) {
-        recognition.abort();
-        return;
-      }
-
-      listening = true;
-      panel.classList.add("listening");
-      setStatus("Listening...");
-    };
-
-    recognition.onresult = event => {
-      if (!voiceMode || busy || speaking) return;
-
-      const result =
-        event.results[event.results.length - 1];
-
-      if (!result.isFinal) return;
-
-      const message = result[0].transcript.trim();
-
-      listening = false;
-      panel.classList.remove("listening");
-
-      try {
-        recognition.stop();
-      } catch (error) {}
-
-      if (message) sendMessage(message);
-    };
-
-    recognition.onerror = event => {
-      if (event.error === "aborted") return;
-
-      stopVoice();
-
-      if (event.error === "not-allowed") {
-        setStatus("Please allow microphone access");
-      } else if (event.error === "no-speech") {
-        setStatus("No speech detected. Press Start.");
-      } else {
-        setStatus("Microphone unavailable. Try again.");
-      }
-    };
-
-    recognition.onend = () => {
-      listening = false;
-      panel.classList.remove("listening");
-
-      if (voiceMode && !busy && !speaking) {
-        setStatus("Press Start to listen again");
-        voiceMode = false;
-      }
-    };
-  }
-
-  /* VOICE CONTROLS */
+  /* START MICROPHONE */
 
   function startListening() {
-    if (!recognition) {
-      setStatus("Use Chrome or Edge for voice");
-      return;
-    }
 
-    if (!voiceMode || listening || speaking || busy) {
-      return;
-    }
+    if (
+      !voiceSession ||
+      listening ||
+      chatBusy ||
+      !recognition
+    ) return;
 
     try {
+
       listening = true;
-      setStatus("Starting microphone...");
+
+      setVoiceStatus("Starting microphone...", true);
+
       recognition.start();
 
     } catch (error) {
+
+      console.error(error);
+
       listening = false;
-      voiceMode = false;
-      setStatus("Press Start to try again");
+
+      stopSession();
+
+      setVoiceStatus("Microphone unavailable. Try again.");
+
     }
+
   }
 
-  function startVoice() {
-    if (busy || voiceMode) return;
+  /* START CONVERSATION */
 
-    if (!recognition || !speech) {
-      setStatus("Voice is not supported here");
+  function startSession() {
+
+    if (voiceSession || chatBusy) return;
+
+    if (!SpeechRecognition || !recognition) {
+
+      setVoiceStatus("Use Chrome or Edge for voice.");
+
       return;
+
     }
 
-    voiceMode = true;
+    voiceSession = true;
+    sessionId++;
+
+    if (startButton) startButton.disabled = true;
+    if (endButton) endButton.disabled = false;
+
+    setVoiceStatus("Requesting microphone...", true);
+
     startListening();
+
   }
 
-  function stopVoice() {
-    voiceMode = false;
-    listening = false;
-    speaking = false;
+  /* END CONVERSATION */
 
-    voiceTurn++;
-    clearTimeout(timer);
+  function stopSession() {
+
+    voiceSession = false;
+    sessionId++;
+
+    clearTimeout(restartTimer);
+
+    if (startButton) startButton.disabled = false;
+    if (endButton) endButton.disabled = true;
 
     if (recognition) {
+
       try {
         recognition.abort();
       } catch (error) {}
+
     }
 
-    if (speech) speech.cancel();
+    listening = false;
 
-    panel.classList.remove("listening", "speaking");
-    setStatus("Voice stopped");
+    setVoiceStatus("Conversation ended");
+
   }
 
-  start.addEventListener("click", startVoice);
-  stop.addEventListener("click", stopVoice);
+  /* SPEECH RECOGNITION */
 
-  mic.addEventListener("click", () => {
-    if (voiceMode) {
-      stopVoice();
-    } else {
-      startVoice();
+  if (SpeechRecognition) {
+
+    try {
+
+      recognition = new SpeechRecognition();
+
+      recognition.lang = "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+
+        if (!voiceSession) return;
+
+        listening = true;
+
+        setVoiceStatus("Listening... Speak now", true);
+
+      };
+
+      recognition.onresult = async event => {
+
+        if (!voiceSession || chatBusy) return;
+
+        const transcript =
+          event.results[event.results.length - 1][0]
+            .transcript.trim();
+
+        if (!transcript) return;
+
+        const currentSession = sessionId;
+
+        listening = false;
+
+        try {
+          recognition.stop();
+        } catch (error) {}
+
+        const success = await sendMessage(transcript);
+
+        if (
+          success &&
+          voiceSession &&
+          currentSession === sessionId
+        ) {
+
+          setVoiceStatus("Reply shown in chat", true);
+
+          clearTimeout(restartTimer);
+
+          restartTimer = setTimeout(() => {
+            startListening();
+          }, 1000);
+
+        }
+
+      };
+
+      recognition.onend = () => {
+
+        listening = false;
+
+        if (voiceSession && !chatBusy) {
+
+          clearTimeout(restartTimer);
+
+          restartTimer = setTimeout(() => {
+            startListening();
+          }, 1000);
+
+        }
+
+      };
+
+      recognition.onerror = event => {
+
+        listening = false;
+
+        if (!voiceSession) return;
+
+        console.error("Voice error:", event.error);
+
+        if (
+          event.error === "not-allowed" ||
+          event.error === "service-not-allowed"
+        ) {
+
+          stopSession();
+
+          setVoiceStatus("Microphone permission denied.");
+
+        } else if (
+          event.error === "audio-capture" ||
+          event.error === "network"
+        ) {
+
+          stopSession();
+
+          setVoiceStatus("Microphone or network error.");
+
+        }
+
+      };
+
+    } catch (error) {
+
+      console.error("Voice initialization error:", error);
+
+      setVoiceStatus("Voice initialization failed.");
+
     }
+
+  } else {
+
+    setVoiceStatus("Use Chrome or Edge for voice.");
+
+  }
+
+  /* VOICE BUTTONS */
+
+  if (startButton) {
+
+    startButton.disabled = false;
+    startButton.addEventListener("click", startSession);
+
+  }
+
+  if (endButton) {
+
+    endButton.disabled = true;
+    endButton.addEventListener("click", stopSession);
+
+  }
+
+  if (micButton) {
+
+    micButton.disabled = false;
+
+    micButton.addEventListener("click", () => {
+
+      if (voiceSession) {
+        stopSession();
+      } else {
+        startSession();
+      }
+
+    });
+
+  }
+
+  /* CLIENT ENQUIRY FORM */
+
+  if (enquiryForm) {
+
+    enquiryForm.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      const BUSINESS_EMAIL = "YOUR_BUSINESS_EMAIL";
+
+      if (BUSINESS_EMAIL === "YOUR_BUSINESS_EMAIL") {
+
+        if (formStatus) {
+          formStatus.textContent =
+            "Business email is not configured yet.";
+        }
+
+        return;
+
+      }
+
+      const name = $("clientName").value.trim();
+      const email = $("clientEmail").value.trim();
+      const service = $("service").value;
+      const message = $("clientMessage").value.trim();
+
+      const subject =
+        "VOXORA AI Project Enquiry - " + service;
+
+      const body =
+        "Name: " + name + "\n" +
+        "Email: " + email + "\n" +
+        "Service: " + service + "\n\n" +
+        "Project Requirements:\n" + message;
+
+      window.location.href =
+        "mailto:" + BUSINESS_EMAIL +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+    });
+
+  }
+
+  /* ACTIVE NAVIGATION */
+
+  if ("IntersectionObserver" in window) {
+
+    const sections =
+      document.querySelectorAll("main section[id]");
+
+    const navItems =
+      document.querySelectorAll(".nav-links a:not(.nav-cta)");
+
+    const observer = new IntersectionObserver(entries => {
+
+      entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+          navItems.forEach(link => {
+
+            link.classList.toggle(
+              "active",
+              link.getAttribute("href") === "#" + entry.target.id
+            );
+
+          });
+
+        }
+
+      });
+
+    }, {
+      rootMargin: "-20% 0px -55% 0px"
+    });
+
+    sections.forEach(section => observer.observe(section));
+
+  }
+
+  /* SCROLL REVEAL */
+
+  const revealItems =
+    document.querySelectorAll(".card, .project-card");
+
+  if ("IntersectionObserver" in window) {
+
+    const revealObserver = new IntersectionObserver(entries => {
+
+      entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+
+        }
+
+      });
+
+    }, {
+      threshold: 0.1
+    });
+
+    revealItems.forEach(item => revealObserver.observe(item));
+
+  } else {
+
+    revealItems.forEach(item => item.classList.add("visible"));
+
+  }
+
+  /* ESCAPE KEY */
+
+  document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+      if (navLinks) navLinks.classList.remove("open");
+
+      if (menuBtn) {
+
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+
+      }
+
+      if (voiceSession) stopSession();
+
+    }
+
   });
 
-  /* NEW CONVERSATION */
-
-  $("resetChat").addEventListener("click", () => {
-    session++;
-
-    if (controller) controller.abort();
-
-    controller = null;
-
-    stopVoice();
-
-    history = [];
-    messages.replaceChildren();
-    input.value = "";
-
-    setBusy(false);
-    setStatus("Ready to listen");
-
-    welcome();
-  });
-
-  /* WHATSAPP CONTACT */
-
-  const defaultMessage =
-    "Hello VOXORA AI! I am interested in your " +
-    "AI automation services. I would like to " +
-    "discuss my business requirements.";
-
-  $("whatsappLink").href =
-    "https://wa.me/" + WHATSAPP +
-    "?text=" + encodeURIComponent(defaultMessage);
-
-  $("enquiryForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const name = $("clientName").value.trim();
-    const business = $("businessName").value.trim();
-    const phone = $("clientPhone").value.trim();
-    const service = $("serviceType").value;
-    const requirements = $("clientMessage").value.trim();
-
-    const message = [
-      "Hello VOXORA AI,",
-      "",
-      "I would like to enquire about your AI services.",
-      "",
-      "Name: " + name,
-      "Business: " + business,
-      "Phone: " + phone,
-      "Service: " + service,
-      "",
-      "Project requirements:",
-      requirements
-    ].join("\n");
-
-    const url =
-      "https://wa.me/" + WHATSAPP +
-      "?text=" + encodeURIComponent(message);
-
-    $("formStatus").textContent =
-      "Opening WhatsApp. Please send the prepared message.";
-
-    window.open(url, "_blank", "noopener,noreferrer");
-  });
+  console.log("VOXORA AI: Esha initialized.");
 
 });
