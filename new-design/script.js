@@ -1,6 +1,6 @@
 /* =========================================
    VOXORA AI - ESHA ASSISTANT
-   CHAT + VOICE INPUT + ENQUIRY MEMORY
+   CHAT + VOICE INPUT + VOICE OUTPUT + ENQUIRY MEMORY
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -111,6 +111,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
+  /* VOICE OUTPUT (free browser speech) */
+  function speakReply(text, onDone) {
+    if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[*_#`>]/g, "").slice(0, 600);
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-IN"; utter.rate = 0.98; utter.pitch = 1.05;
+    const voices = window.speechSynthesis.getVoices();
+    const pick = voices.find(v => /en[-_]IN/i.test(v.lang) && /female|zira|veena|priya/i.test(v.name))
+      || voices.find(v => /en[-_]IN/i.test(v.lang))
+      || voices.find(v => /^en/i.test(v.lang));
+    if (pick) utter.voice = pick;
+    setVoiceStatus("Esha is speaking...", true);
+    utter.onend = utter.onerror = () => { if (onDone) onDone(); };
+    window.speechSynthesis.speak(utter);
+  }
+  function stopSpeaking() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
   /* SEND MESSAGE TO ESHA */
 
   async function sendMessage(message) {
@@ -187,7 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
-      return true;
+      return reply;
 
     } catch (error) {
 
@@ -300,6 +320,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     voiceSession = false;
     sessionId++;
+    stopSpeaking();
 
     clearTimeout(restartTimer);
 
@@ -361,22 +382,19 @@ document.addEventListener("DOMContentLoaded", () => {
           recognition.stop();
         } catch (error) {}
 
-        const success = await sendMessage(transcript);
+        const reply = await sendMessage(transcript);
 
         if (
-          success &&
+          reply &&
           voiceSession &&
           currentSession === sessionId
         ) {
-
-          setVoiceStatus("Reply shown in chat", true);
-
-          clearTimeout(restartTimer);
-
-          restartTimer = setTimeout(() => {
-            startListening();
-          }, 1000);
-
+          speakReply(reply, () => {
+            if (voiceSession && currentSession === sessionId) {
+              clearTimeout(restartTimer);
+              restartTimer = setTimeout(startListening, 600);
+            }
+          });
         }
 
       };
@@ -385,7 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         listening = false;
 
-        if (voiceSession && !chatBusy) {
+        if (voiceSession && !chatBusy && !window.speechSynthesis?.speaking) {
 
           clearTimeout(restartTimer);
 
@@ -473,48 +491,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-  /* CLIENT ENQUIRY FORM */
+  /* CLIENT ENQUIRY FORM — WhatsApp + Email */
+  const WHATSAPP_NUMBER = "917975511818";
+  const BUSINESS_EMAIL = "lakshmiabhi0469@gmail.com";
+
+  function enquiryText() {
+    const name = $("clientName").value.trim();
+    const email = $("clientEmail").value.trim();
+    const service = $("service").value;
+    const message = $("clientMessage").value.trim();
+    return { name, email, service, message,
+      text: "Hello VOXORA AI, I have a project enquiry.\n\nName: " + name +
+        "\nEmail: " + email + "\nService: " + service +
+        "\n\nProject Requirements:\n" + message };
+  }
 
   if (enquiryForm) {
-
     enquiryForm.addEventListener("submit", event => {
-
       event.preventDefault();
-
-      const BUSINESS_EMAIL = "YOUR_BUSINESS_EMAIL";
-
-      if (BUSINESS_EMAIL === "YOUR_BUSINESS_EMAIL") {
-
-        if (formStatus) {
-          formStatus.textContent =
-            "Business email is not configured yet.";
-        }
-
-        return;
-
-      }
-
-      const name = $("clientName").value.trim();
-      const email = $("clientEmail").value.trim();
-      const service = $("service").value;
-      const message = $("clientMessage").value.trim();
-
-      const subject =
-        "VOXORA AI Project Enquiry - " + service;
-
-      const body =
-        "Name: " + name + "\n" +
-        "Email: " + email + "\n" +
-        "Service: " + service + "\n\n" +
-        "Project Requirements:\n" + message;
-
-      window.location.href =
-        "mailto:" + BUSINESS_EMAIL +
-        "?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
-
+      const q = enquiryText();
+      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" +
+        encodeURIComponent(q.text), "_blank", "noopener");
+      if (formStatus) formStatus.textContent =
+        "Opening WhatsApp with your enquiry ready to send.";
     });
-
+    const emailBtn = $("enquiryEmailBtn");
+    if (emailBtn) emailBtn.addEventListener("click", () => {
+      if (!enquiryForm.reportValidity()) return;
+      const q = enquiryText();
+      window.location.href = "mailto:" + BUSINESS_EMAIL +
+        "?subject=" + encodeURIComponent("VOXORA AI Project Enquiry - " + q.service) +
+        "&body=" + encodeURIComponent(q.text);
+    });
   }
 
   /* ACTIVE NAVIGATION */
